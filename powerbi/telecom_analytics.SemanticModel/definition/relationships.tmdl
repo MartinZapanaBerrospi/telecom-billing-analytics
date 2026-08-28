@@ -1,0 +1,85 @@
+relationship 7b8a365c-3009-486a-b87e-f40ce5cfbf11
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_clientes.fecha_alta
+	toColumn: LocalDateTable_689047d1-fa8b-461a-aadb-26213f36794f.Date
+
+relationship AutoDetected_d87582c7-af32-4e6e-93fc-34114acf197d
+	isActive: false
+	fromColumn: dim_clientes.id_ciclo
+	toColumn: dim_ciclos_facturacion.id_ciclo
+
+relationship f0884c6b-a167-4d30-b33c-b6c43ae99c25
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_ajustes_reclamos.periodo_facturacion
+	toColumn: LocalDateTable_9436fee5-0169-4243-b010-5535c3443453.Date
+
+relationship 1eb18b95-2a83-45b2-81f0-42127065ae69
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_ajustes_reclamos.fecha_registro
+	toColumn: LocalDateTable_a3d5669c-fa08-4604-bdb4-74e56e18b42d.Date
+
+relationship AutoDetected_278d6d11-6c18-4731-982a-73a2523737dc
+	fromColumn: fact_ajustes_reclamos.id_cliente
+	toColumn: dim_clientes.id_cliente
+
+relationship 4f8fdc54-915b-4bc2-a333-501e47b86185
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_consumos_cdr.fecha_hora_evento
+	toColumn: LocalDateTable_40639789-8ef6-4f04-8f73-8b6debe0e5c9.Date
+
+relationship fdc49e21-d8fb-4ef3-8f7f-be669364e856
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_consumos_cdr.periodo_facturacion
+	toColumn: LocalDateTable_89f02e6b-e4db-4701-b673-8e4db2840d45.Date
+
+relationship AutoDetected_89322eb7-0ef9-4cb0-82b6-f14e1f78ec2b
+	fromColumn: fact_consumos_cdr.id_cliente
+	toColumn: dim_clientes.id_cliente
+
+relationship AutoDetected_b40f9a97-c83a-4264-9531-a800d16f2b99
+	fromColumn: fact_consumos_cdr.id_plan
+	toColumn: dim_planes.id_plan
+
+relationship 23ffabb1-ce04-4d84-9dca-48870448f588
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_facturas_emitidas.periodo_facturacion
+	toColumn: LocalDateTable_ba7943f7-d09f-45a9-b640-33d6165ec87e.Date
+
+relationship 93cd2517-b8a1-4077-983e-cf01d4492827
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_facturas_emitidas.fecha_emision
+	toColumn: LocalDateTable_ad40238f-9922-456d-b5d1-34462d1fba37.Date
+
+relationship 7f041dc6-206a-4bd4-a06d-a8fb94439e0c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_facturas_emitidas.fecha_vencimiento
+	toColumn: LocalDateTable_9be7ba07-0457-4411-8b63-ee8d688cc912.Date
+
+relationship 298e1f81-0924-4bcd-8ae3-060468a1c937
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_facturas_emitidas.fecha_pago
+	toColumn: LocalDateTable_a041e53d-32f5-4aca-a304-22b27ea43df1.Date
+
+relationship AutoDetected_356682dd-9a19-447b-ac90-ac27f1520d98
+	fromColumn: fact_facturas_emitidas.id_cliente
+	toColumn: dim_clientes.id_cliente
+
+relationship AutoDetected_7e744c03-5ff0-4fc5-97bc-f43968888b66
+	fromColumn: fact_facturas_emitidas.id_ciclo
+	toColumn: dim_ciclos_facturacion.id_ciclo
+
+relationship AutoDetected_a6e2e7aa-4a1d-450f-997a-87b00e05ceb8
+	fromColumn: fact_facturas_emitidas.id_plan
+	toColumn: dim_planes.id_plan
+
+relationship AutoDetected_7758405c-e93f-4307-beaa-ef140f983510
+	fromColumn: fact_ajustes_reclamos.id_factura
+	toColumn: fact_facturas_emitidas.id_factura
+
+relationship rel_calendario_facturas
+	fromColumn: fact_facturas_emitidas.fecha_emision
+	toColumn: dim_calendario.Date
+
+relationship rel_calendario_cdrs
+	fromColumn: fact_consumos_cdr.fecha_hora_evento
+	toColumn: dim_calendario.Date

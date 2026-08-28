@@ -1,0 +1,221 @@
+table fact_facturas_emitidas
+	lineageTag: 1b195718-ca7f-4565-9226-b14fb0bcf5bd
+
+	column id_factura
+		dataType: int64
+		formatString: 0
+		lineageTag: 326b9bca-ed85-4aeb-b3c8-1967fa226531
+		summarizeBy: sum
+		sourceColumn: id_factura
+
+		annotation SummarizationSetBy = Automatic
+
+	column numero_recibo
+		dataType: string
+		lineageTag: c007240f-17cc-4422-a6e8-f49f4bb41bfa
+		summarizeBy: none
+		sourceColumn: numero_recibo
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_cliente
+		dataType: int64
+		formatString: 0
+		lineageTag: f6f2bbd9-34fd-4313-93f4-c2c7ab267bc7
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_plan
+		dataType: int64
+		formatString: 0
+		lineageTag: d8b3c44b-c53a-4e88-af21-580aeadf35e0
+		summarizeBy: none
+		sourceColumn: id_plan
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_ciclo
+		dataType: int64
+		formatString: 0
+		lineageTag: 25d82ea4-cbb8-47f8-8b92-8fbe9705d665
+		summarizeBy: sum
+		sourceColumn: id_ciclo
+
+		annotation SummarizationSetBy = Automatic
+
+	column periodo_facturacion
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3fa4d8b2-28e4-47b3-a2ba-c93beae86171
+		summarizeBy: none
+		sourceColumn: periodo_facturacion
+
+		variation Variación
+			isDefault
+			relationship: 23ffabb1-ce04-4d84-9dca-48870448f588
+			defaultHierarchy: LocalDateTable_ba7943f7-d09f-45a9-b640-33d6165ec87e.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column fecha_emision
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d644f053-7c7d-40da-af4b-573d3be5ceb4
+		summarizeBy: none
+		sourceColumn: fecha_emision
+
+		variation Variación
+			isDefault
+			relationship: 93cd2517-b8a1-4077-983e-cf01d4492827
+			defaultHierarchy: LocalDateTable_ad40238f-9922-456d-b5d1-34462d1fba37.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column fecha_vencimiento
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: cd762510-d783-442d-a30b-56f91182c0c6
+		summarizeBy: none
+		sourceColumn: fecha_vencimiento
+
+		variation Variación
+			isDefault
+			relationship: 7f041dc6-206a-4bd4-a06d-a8fb94439e0c
+			defaultHierarchy: LocalDateTable_9be7ba07-0457-4411-8b63-ee8d688cc912.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column monto_cargo_fijo
+		dataType: int64
+		formatString: 0
+		lineageTag: e77ecb87-0afb-422f-92e5-8b0d6363bd23
+		summarizeBy: sum
+		sourceColumn: monto_cargo_fijo
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_consumo_extra
+		dataType: int64
+		formatString: 0
+		lineageTag: b9376afe-36ef-4c69-9f6f-8fd0ed97f556
+		summarizeBy: sum
+		sourceColumn: monto_consumo_extra
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_descuentos
+		dataType: int64
+		formatString: 0
+		lineageTag: 0e517495-a31e-4846-b546-54191d8f4a59
+		summarizeBy: sum
+		sourceColumn: monto_descuentos
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_ajustes
+		dataType: int64
+		formatString: 0
+		lineageTag: 994b85b4-f870-4aab-886c-302f3ed8e912
+		summarizeBy: sum
+		sourceColumn: monto_ajustes
+
+		annotation SummarizationSetBy = Automatic
+
+	column subtotal
+		dataType: int64
+		formatString: 0
+		lineageTag: dd05d117-7c23-4546-9f50-0e30775ce886
+		summarizeBy: sum
+		sourceColumn: subtotal
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_igv
+		dataType: int64
+		formatString: 0
+		lineageTag: b17cce83-ed9b-4d33-aa3e-d75a4c3c45f9
+		summarizeBy: sum
+		sourceColumn: monto_igv
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_total
+		dataType: int64
+		formatString: 0
+		lineageTag: 5aff52b5-2a44-44ac-be21-0040963747a0
+		summarizeBy: sum
+		sourceColumn: monto_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_neto_facturado
+		dataType: int64
+		formatString: 0
+		lineageTag: c8b8af0a-1451-43d6-bae8-a8cf9aa762fa
+		summarizeBy: sum
+		sourceColumn: monto_neto_facturado
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado_factura
+		dataType: string
+		lineageTag: ad485d13-a432-49bc-923f-177393fb74c1
+		summarizeBy: none
+		sourceColumn: estado_factura
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha_pago
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ba897248-ae34-4f18-9c89-dea16c46004a
+		summarizeBy: none
+		sourceColumn: fecha_pago
+
+		variation Variación
+			isDefault
+			relationship: 298e1f81-0924-4bcd-8ae3-060468a1c937
+			defaultHierarchy: LocalDateTable_a041e53d-32f5-4aca-a304-22b27ea43df1.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dias_mora
+		dataType: int64
+		formatString: 0
+		lineageTag: 39438372-08ba-4c5b-b865-ee11ca567da6
+		summarizeBy: sum
+		sourceColumn: dias_mora
+
+		annotation SummarizationSetBy = Automatic
+
+	column es_anomalia_conciliacion
+		dataType: int64
+		formatString: 0
+		lineageTag: 8306d182-faff-48c1-b171-b9677ef1b030
+		summarizeBy: sum
+		sourceColumn: es_anomalia_conciliacion
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_facturas_emitidas = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\fact_facturas_emitidas.csv"),[Delimiter=",", Columns=20, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_factura", Int64.Type}, {"numero_recibo", type text}, {"id_cliente", Int64.Type}, {"id_plan", Int64.Type}, {"id_ciclo", Int64.Type}, {"periodo_facturacion", type date}, {"fecha_emision", type date}, {"fecha_vencimiento", type date}, {"monto_cargo_fijo", Int64.Type}, {"monto_consumo_extra", Int64.Type}, {"monto_descuentos", Int64.Type}, {"monto_ajustes", Int64.Type}, {"subtotal", Int64.Type}, {"monto_igv", Int64.Type}, {"monto_total", Int64.Type}, {"monto_neto_facturado", Int64.Type}, {"estado_factura", type text}, {"fecha_pago", type date}, {"dias_mora", Int64.Type}, {"es_anomalia_conciliacion", Int64.Type}})
+				in
+				    #"Tipo cambiado"
+
+	annotation PBI_ResultType = Table
+

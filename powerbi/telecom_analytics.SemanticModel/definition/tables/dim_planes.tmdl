@@ -1,0 +1,99 @@
+table dim_planes
+	lineageTag: bcb51f17-1105-4324-ae27-77f20e516bf3
+
+	column id_plan
+		dataType: int64
+		formatString: 0
+		lineageTag: b21d3082-99dc-420c-935d-9ecdfbbce1b5
+		summarizeBy: none
+		sourceColumn: id_plan
+
+		annotation SummarizationSetBy = Automatic
+
+	column codigo_plan
+		dataType: string
+		lineageTag: 0b99ee2f-87ad-4fbb-a6a1-e64bc88373d0
+		summarizeBy: none
+		sourceColumn: codigo_plan
+
+		annotation SummarizationSetBy = Automatic
+
+	column nombre_plan
+		dataType: string
+		lineageTag: 74b9fcc6-570d-45ce-a5b7-9c532147cf05
+		summarizeBy: none
+		sourceColumn: nombre_plan
+
+		annotation SummarizationSetBy = Automatic
+
+	column segmento
+		dataType: string
+		lineageTag: 673e34a4-ca14-43e9-876d-b7ddc962a4de
+		summarizeBy: none
+		sourceColumn: segmento
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_servicio
+		dataType: string
+		lineageTag: aebd5be9-4db7-43f7-8021-0b1bbba5ee56
+		summarizeBy: none
+		sourceColumn: tipo_servicio
+
+		annotation SummarizationSetBy = Automatic
+
+	column cargo_fijo_mensual
+		dataType: int64
+		formatString: 0
+		lineageTag: 746a77f2-1c44-46f3-b9c7-61a0289383f9
+		summarizeBy: sum
+		sourceColumn: cargo_fijo_mensual
+
+		annotation SummarizationSetBy = Automatic
+
+	column cuota_datos_gb
+		dataType: int64
+		formatString: 0
+		lineageTag: ed2a324f-7d4b-4aeb-b64e-a0f10c99acab
+		summarizeBy: sum
+		sourceColumn: cuota_datos_gb
+
+		annotation SummarizationSetBy = Automatic
+
+	column minutos_voz
+		dataType: string
+		lineageTag: 8d8fc04d-72dc-486b-8d62-97659e2a139e
+		summarizeBy: none
+		sourceColumn: minutos_voz
+
+		annotation SummarizationSetBy = Automatic
+
+	column tarifa_gb_adicional
+		dataType: int64
+		formatString: 0
+		lineageTag: 8c2dc41c-c3f7-4b70-a58d-a1167b9a2a3a
+		summarizeBy: sum
+		sourceColumn: tarifa_gb_adicional
+
+		annotation SummarizationSetBy = Automatic
+
+	column vigente
+		dataType: string
+		lineageTag: da068b15-14f5-49c5-8f4c-5586bec6ecc2
+		summarizeBy: none
+		sourceColumn: vigente
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_planes = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\dim_planes.csv"),[Delimiter=",", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_plan", Int64.Type}, {"codigo_plan", type text}, {"nombre_plan", type text}, {"segmento", type text}, {"tipo_servicio", type text}, {"cargo_fijo_mensual", Int64.Type}, {"cuota_datos_gb", Int64.Type}, {"minutos_voz", type text}, {"tarifa_gb_adicional", Int64.Type}, {"vigente", type text}})
+				in
+				    #"Tipo cambiado"
+
+	annotation PBI_ResultType = Table
+

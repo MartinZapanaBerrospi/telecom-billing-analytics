@@ -1,0 +1,67 @@
+table dim_ciclos_facturacion
+	lineageTag: 25f34a09-42fd-41ed-9eb2-e2c2cfcb7dcf
+
+	column id_ciclo
+		dataType: int64
+		formatString: 0
+		lineageTag: abeebf47-4f04-47c8-aba8-2c0b27392833
+		summarizeBy: none
+		sourceColumn: id_ciclo
+
+		annotation SummarizationSetBy = Automatic
+
+	column codigo_ciclo
+		dataType: string
+		lineageTag: d990d05f-2090-4a7c-890a-a46e4c018460
+		summarizeBy: none
+		sourceColumn: codigo_ciclo
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia_corte
+		dataType: int64
+		formatString: 0
+		lineageTag: 7b609834-a504-40f2-8470-70970270e6eb
+		summarizeBy: none
+		sourceColumn: dia_corte
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia_emision
+		dataType: int64
+		formatString: 0
+		lineageTag: 886b6859-3c18-4220-a91b-c527ed24c11d
+		summarizeBy: none
+		sourceColumn: dia_emision
+
+		annotation SummarizationSetBy = Automatic
+
+	column dia_vencimiento
+		dataType: int64
+		formatString: 0
+		lineageTag: 04c2befb-7d8b-46c9-b338-bc87b0353205
+		summarizeBy: none
+		sourceColumn: dia_vencimiento
+
+		annotation SummarizationSetBy = Automatic
+
+	column descripcion
+		dataType: string
+		lineageTag: 6e10ee87-a097-40ab-8eec-72ec0e016c7a
+		summarizeBy: none
+		sourceColumn: descripcion
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_ciclos_facturacion = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\dim_ciclos_facturacion.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_ciclo", Int64.Type}, {"codigo_ciclo", type text}, {"dia_corte", Int64.Type}, {"dia_emision", Int64.Type}, {"dia_vencimiento", Int64.Type}, {"descripcion", type text}})
+				in
+				    #"Tipo cambiado"
+
+	annotation PBI_ResultType = Table
+

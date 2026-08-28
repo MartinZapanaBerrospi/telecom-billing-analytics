@@ -1,0 +1,115 @@
+table fact_consumos_cdr
+	lineageTag: 36591c8d-31f8-4129-9f86-96c83ebd4f14
+
+	column id_cdr
+		dataType: int64
+		formatString: 0
+		lineageTag: 7be8e7b5-0464-408d-95a4-6b0c1b874168
+		summarizeBy: sum
+		sourceColumn: id_cdr
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_cliente
+		dataType: int64
+		formatString: 0
+		lineageTag: 2e3a106f-5522-4661-b0cf-34f0dced0a7d
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_plan
+		dataType: int64
+		formatString: 0
+		lineageTag: 19df327f-1c0b-4d38-b747-2d218423989d
+		summarizeBy: none
+		sourceColumn: id_plan
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha_hora_evento
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 01f9529d-a218-49ea-bb22-52704c677d29
+		summarizeBy: none
+		sourceColumn: fecha_hora_evento
+
+		variation Variación
+			isDefault
+			relationship: 4f8fdc54-915b-4bc2-a333-501e47b86185
+			defaultHierarchy: LocalDateTable_40639789-8ef6-4f04-8f73-8b6debe0e5c9.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_trafico
+		dataType: string
+		lineageTag: 9f14a388-e90b-481b-a87e-2b4f9e6a5280
+		summarizeBy: none
+		sourceColumn: tipo_trafico
+
+		annotation SummarizationSetBy = Automatic
+
+	column volumen_mb
+		dataType: int64
+		formatString: 0
+		lineageTag: 1cba7b36-ae25-4219-adc5-b1b62065a8ed
+		summarizeBy: sum
+		sourceColumn: volumen_mb
+
+		annotation SummarizationSetBy = Automatic
+
+	column duracion_segundos
+		dataType: int64
+		formatString: 0
+		lineageTag: ad6df82c-0992-4374-ad13-2f956adf4575
+		summarizeBy: sum
+		sourceColumn: duracion_segundos
+
+		annotation SummarizationSetBy = Automatic
+
+	column es_adicional
+		dataType: string
+		lineageTag: 760318ad-8c61-4ccd-b4f4-a0e8cf4888a5
+		summarizeBy: none
+		sourceColumn: es_adicional
+
+		annotation SummarizationSetBy = Automatic
+
+	column costo_tasado
+		dataType: int64
+		formatString: 0
+		lineageTag: 77c723c4-46c3-4883-9f1d-550bffc21292
+		summarizeBy: sum
+		sourceColumn: costo_tasado
+
+		annotation SummarizationSetBy = Automatic
+
+	column periodo_facturacion
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 06ba7430-8e18-49fe-a725-e2f2d56a350c
+		summarizeBy: none
+		sourceColumn: periodo_facturacion
+
+		variation Variación
+			isDefault
+			relationship: fdc49e21-d8fb-4ef3-8f7f-be669364e856
+			defaultHierarchy: LocalDateTable_89f02e6b-e4db-4701-b673-8e4db2840d45.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition fact_consumos_cdr = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\fact_consumos_cdr.csv"),[Delimiter=",", Columns=10, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_cdr", Int64.Type}, {"id_cliente", Int64.Type}, {"id_plan", Int64.Type}, {"fecha_hora_evento", type datetime}, {"tipo_trafico", type text}, {"volumen_mb", Int64.Type}, {"duracion_segundos", Int64.Type}, {"es_adicional", type text}, {"costo_tasado", Int64.Type}, {"periodo_facturacion", type date}})
+				in
+				    #"Tipo cambiado"
+
+	annotation PBI_ResultType = Table
+

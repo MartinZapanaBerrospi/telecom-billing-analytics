@@ -1,0 +1,122 @@
+table _Medidas
+	lineageTag: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+
+	measure 'Facturación Total' = SUM(fact_facturas_emitidas[monto_total])
+		formatString: "S/ "#,##0.00
+		displayFolder: "1. Core Facturación"
+		lineageTag: 11111111-1111-1111-1111-111111111111
+
+	measure 'Total Cargo Fijo' = SUM(fact_facturas_emitidas[monto_cargo_fijo])
+		formatString: "S/ "#,##0.00
+		displayFolder: "1. Core Facturación"
+		lineageTag: 22222222-2222-2222-2222-222222222222
+
+	measure 'Total Consumo Extra' = SUM(fact_facturas_emitidas[monto_consumo_extra])
+		formatString: "S/ "#,##0.00
+		displayFolder: "1. Core Facturación"
+		lineageTag: 33333333-3333-3333-3333-333333333333
+
+	measure 'Total Notas Crédito' = SUM(fact_facturas_emitidas[monto_ajustes])
+		formatString: "S/ "#,##0.00
+		displayFolder: "1. Core Facturación"
+		lineageTag: 44444444-4444-4444-4444-444444444444
+
+	measure 'Facturación Neta' = [Facturación Total] - [Total Notas Crédito]
+		formatString: "S/ "#,##0.00
+		displayFolder: "1. Core Facturación"
+		lineageTag: 55555555-5555-5555-5555-555555555555
+
+	measure 'Facturación Mes Anterior' = 
+			CALCULATE(
+				[Facturación Total],
+				DATEADD(dim_calendario[Date], -1, MONTH)
+			)
+		formatString: "S/ "#,##0.00
+		displayFolder: "2. Time Intelligence (MoM)"
+		lineageTag: 66666666-6666-6666-6666-666666666666
+
+	measure 'Delta Facturación MoM' = [Facturación Total] - [Facturación Mes Anterior]
+		formatString: "S/ "#,##0.00
+		displayFolder: "2. Time Intelligence (MoM)"
+		lineageTag: 77777777-7777-7777-7777-777777777777
+
+	measure 'Variación MoM %' = 
+			DIVIDE(
+				[Delta Facturación MoM],
+				[Facturación Mes Anterior],
+				0
+			)
+		formatString: 0.00%
+		displayFolder: "2. Time Intelligence (MoM)"
+		lineageTag: 88888888-8888-8888-8888-888888888888
+
+	measure 'Tasa Error Tasación %' = 
+			DIVIDE(
+				[Total Notas Crédito],
+				[Facturación Total],
+				0
+			)
+		formatString: 0.00%
+		displayFolder: "3. Revenue Assurance & KPIs"
+		lineageTag: 99999999-9999-9999-9999-999999999999
+
+	measure 'Monto Recaudado' = 
+			CALCULATE(
+				[Facturación Total],
+				fact_facturas_emitidas[estado_factura] = "PAGADA"
+			)
+		formatString: "S/ "#,##0.00
+		displayFolder: "3. Revenue Assurance & KPIs"
+		lineageTag: aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+
+	measure 'Efectividad Cobranza %' = 
+			DIVIDE(
+				[Monto Recaudado],
+				[Facturación Total],
+				0
+			)
+		formatString: 0.00%
+		displayFolder: "3. Revenue Assurance & KPIs"
+		lineageTag: bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb
+
+	measure 'Cartera en Mora' = 
+			CALCULATE(
+				[Facturación Total],
+				fact_facturas_emitidas[estado_factura] = "VENCIDA"
+			)
+		formatString: "S/ "#,##0.00
+		displayFolder: "3. Revenue Assurance & KPIs"
+		lineageTag: cccccccc-cccc-cccc-cccc-cccccccccccc
+
+	measure 'Promedio Días Mora' = 
+			AVERAGEX(
+				FILTER(fact_facturas_emitidas, fact_facturas_emitidas[estado_factura] = "VENCIDA"),
+				fact_facturas_emitidas[dias_mora]
+			)
+		formatString: #,##0.0
+		displayFolder: "3. Revenue Assurance & KPIs"
+		lineageTag: dddddddd-dddd-dddd-dddd-dddddddddddd
+
+	measure 'Total Suscriptores' = DISTINCTCOUNT(dim_clientes[id_cliente])
+		formatString: #,##0
+		displayFolder: "3. Revenue Assurance & KPIs"
+		lineageTag: eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee
+
+	measure 'Total CDRs Tasados' = COUNTROWS(fact_consumos_cdr)
+		formatString: #,##0
+		displayFolder: "3. Revenue Assurance & KPIs"
+		lineageTag: ffffffff-ffff-ffff-ffff-ffffffffffff
+
+	column Valor
+		dataType: int64
+		isHidden
+		lineageTag: 00000000-0000-0000-0000-000000000000
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+	partition _Medidas = calculated
+		mode: import
+		source = Row("Valor", 1)
+
+	annotation PBI_Id = a1b2c3d4e5f6

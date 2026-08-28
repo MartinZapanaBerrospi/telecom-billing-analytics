@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "telecom_analytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1d85d90b-d998-446c-9dc7-5fd907a7e2e9"
+  }
+}

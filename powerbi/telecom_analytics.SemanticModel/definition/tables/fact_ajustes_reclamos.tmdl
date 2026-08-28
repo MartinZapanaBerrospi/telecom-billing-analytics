@@ -1,0 +1,130 @@
+table fact_ajustes_reclamos
+	lineageTag: b84c5451-6ae6-445f-9a3b-44649a4f3205
+
+	column id_ajuste
+		dataType: int64
+		formatString: 0
+		lineageTag: bc04798d-dd34-490c-9fec-924c13972974
+		summarizeBy: sum
+		sourceColumn: id_ajuste
+
+		annotation SummarizationSetBy = Automatic
+
+	column numero_reclamo
+		dataType: string
+		lineageTag: 5b6db62b-6201-4a18-b445-e29527dc380f
+		summarizeBy: none
+		sourceColumn: numero_reclamo
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_factura
+		dataType: int64
+		formatString: 0
+		lineageTag: 7150a8e2-5eb8-47f2-9ccc-ffd2b8894957
+		summarizeBy: sum
+		sourceColumn: id_factura
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_cliente
+		dataType: int64
+		formatString: 0
+		lineageTag: f0580253-091d-4ad4-9bbf-44010cad63a5
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column periodo_facturacion
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3cdfe6c5-2458-44cb-a672-dc4d924fef7c
+		summarizeBy: none
+		sourceColumn: periodo_facturacion
+
+		variation Variación
+			isDefault
+			relationship: f0884c6b-a167-4d30-b33c-b6c43ae99c25
+			defaultHierarchy: LocalDateTable_9436fee5-0169-4243-b010-5535c3443453.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column fecha_registro
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4bdf9a7f-2094-4892-853a-0903a166acc6
+		summarizeBy: none
+		sourceColumn: fecha_registro
+
+		variation Variación
+			isDefault
+			relationship: 1eb18b95-2a83-45b2-81f0-42127065ae69
+			defaultHierarchy: LocalDateTable_a3d5669c-fa08-4604-bdb4-74e56e18b42d.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_incidencia
+		dataType: string
+		lineageTag: 75d573fc-e313-45ff-990b-3d8fd8537ecc
+		summarizeBy: none
+		sourceColumn: tipo_incidencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_reclamado
+		dataType: int64
+		formatString: 0
+		lineageTag: a4b68def-81fd-4b8f-93e8-e5bc3af63fe1
+		summarizeBy: sum
+		sourceColumn: monto_reclamado
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_reconocido
+		dataType: int64
+		formatString: 0
+		lineageTag: 8310ac36-a524-440a-b33e-a3b328fb1cfb
+		summarizeBy: sum
+		sourceColumn: monto_reconocido
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado_reclamo
+		dataType: string
+		lineageTag: deb347dc-084f-4dcd-a9fc-7ea89b91b939
+		summarizeBy: none
+		sourceColumn: estado_reclamo
+
+		annotation SummarizationSetBy = Automatic
+
+	column usuario_analista
+		dataType: string
+		lineageTag: cb7c55e5-27d9-41b3-a66a-08cd9a67f13f
+		summarizeBy: none
+		sourceColumn: usuario_analista
+
+		annotation SummarizationSetBy = Automatic
+
+	column observaciones
+		dataType: string
+		lineageTag: eed45035-c01e-47e5-ab6d-aca8894cbcba
+		summarizeBy: none
+		sourceColumn: observaciones
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_ajustes_reclamos = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\fact_ajustes_reclamos.csv"),[Delimiter=",", Columns=12, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_ajuste", Int64.Type}, {"numero_reclamo", type text}, {"id_factura", Int64.Type}, {"id_cliente", Int64.Type}, {"periodo_facturacion", type date}, {"fecha_registro", type datetime}, {"tipo_incidencia", type text}, {"monto_reclamado", Int64.Type}, {"monto_reconocido", Int64.Type}, {"estado_reclamo", type text}, {"usuario_analista", type text}, {"observaciones", type text}})
+				in
+				    #"Tipo cambiado"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,132 @@
+table dim_clientes
+	lineageTag: dddf27be-ab5c-48c7-a11d-5063e9e2b978
+
+	column id_cliente
+		dataType: int64
+		formatString: 0
+		lineageTag: 0a9ae7ae-eec7-47ef-949a-a07da7af8b3a
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column nombre_completo
+		dataType: string
+		lineageTag: 5dec9d8a-6f31-4777-9b0c-3c844c17f4ab
+		summarizeBy: none
+		sourceColumn: nombre_completo
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_documento
+		dataType: string
+		lineageTag: 1a8d975c-b93a-4e75-a828-0c8446938350
+		summarizeBy: none
+		sourceColumn: tipo_documento
+
+		annotation SummarizationSetBy = Automatic
+
+	column numero_documento
+		dataType: int64
+		formatString: 0
+		lineageTag: 72ac1c55-d358-4623-a8ff-f2036e8b00d6
+		summarizeBy: sum
+		sourceColumn: numero_documento
+
+		annotation SummarizationSetBy = Automatic
+
+	column segmento_cliente
+		dataType: string
+		lineageTag: f9ddb74b-258a-496a-966a-2768ee5d41a7
+		summarizeBy: none
+		sourceColumn: segmento_cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 4bd31107-e8a8-4976-ba6b-e4fa2a81e840
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column correo_electronico
+		dataType: string
+		lineageTag: 7d75204f-e259-4bc8-8b88-28ff442b48e7
+		summarizeBy: none
+		sourceColumn: correo_electronico
+
+		annotation SummarizationSetBy = Automatic
+
+	column telefono_contacto
+		dataType: string
+		lineageTag: 48be69b9-0f64-4a1c-8cce-21a0b7fbf9e3
+		summarizeBy: none
+		sourceColumn: telefono_contacto
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_plan_actual
+		dataType: int64
+		formatString: 0
+		lineageTag: b88885a0-47c9-4a24-98cc-e15d611659e3
+		summarizeBy: sum
+		sourceColumn: id_plan_actual
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_ciclo
+		dataType: int64
+		formatString: 0
+		lineageTag: 2385e48c-77fc-4e05-8e3d-4dabd0830bde
+		summarizeBy: none
+		sourceColumn: id_ciclo
+
+		annotation SummarizationSetBy = Automatic
+
+	column score_crediticio
+		dataType: int64
+		formatString: 0
+		lineageTag: a5764db6-bb4c-4d76-b1d8-5f3bcc436e87
+		summarizeBy: sum
+		sourceColumn: score_crediticio
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha_alta
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 05130d6d-dfec-4964-b515-c7dd45e4cbe5
+		summarizeBy: none
+		sourceColumn: fecha_alta
+
+		variation Variación
+			isDefault
+			relationship: 7b8a365c-3009-486a-b87e-f40ce5cfbf11
+			defaultHierarchy: LocalDateTable_689047d1-fa8b-461a-aadb-26213f36794f.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column estado_linea
+		dataType: string
+		lineageTag: d2674eb3-08a8-457e-9779-4adb6fc32278
+		summarizeBy: none
+		sourceColumn: estado_linea
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_clientes = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\dim_clientes.csv"),[Delimiter=",", Columns=13, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_cliente", Int64.Type}, {"nombre_completo", type text}, {"tipo_documento", type text}, {"numero_documento", Int64.Type}, {"segmento_cliente", type text}, {"region", type text}, {"correo_electronico", type text}, {"telefono_contacto", type text}, {"id_plan_actual", Int64.Type}, {"id_ciclo", Int64.Type}, {"score_crediticio", Int64.Type}, {"fecha_alta", type date}, {"estado_linea", type text}})
+				in
+				    #"Tipo cambiado"
+
+	annotation PBI_ResultType = Table
+
