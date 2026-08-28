@@ -1,19 +1,48 @@
-# 📡 Lógica de Negocio: Facturación y Soporte Operacional en Telecomunicaciones
+# 📡 Lógica de Negocio: Facturación & Revenue Assurance en Telecomunicaciones
 
-### 1. Ciclos de Facturación Masiva en Perú (Claro / Telcos)
-Para distribuir la carga operativa y tecnológica de procesar millones de clientes, el parque se divide en ciclos de corte:
-* **Ciclo 01 (C01):** Corte el 1 de cada mes. Factura consumos del mes anterior. Emisión del recibo entre el 3 y el 5.
-* **Ciclo 15 (C15):** Corte el 15 de cada mes. Emisión entre el 17 y el 19.
-* **Ciclo 28 (C28):** Corte el 28 de cada mes. Emisión el 30 o 31.
+Este documento detalla la operativa comercial, tecnológica y regulatoria de los ciclos de facturación masiva y soporte operacional de telecomunicaciones en el Perú (**Claro, Entel, Telefónica**).
 
-### 2. Estructura de un Recibo de Telecomunicaciones
-* **Cargo Fijo Adelantado:** Cobro por el servicio del mes en curso según el plan contratado.
-* **Tráfico Adicional (CDRs):** Paquetes de datos extra, roaming internacional o llamadas a números especiales consumidos en el periodo vencido.
-* **Descuentos / Promociones:** Bonificaciones contractuales (ej. portabilidad 50% por 3 meses).
-* **Ajustes y Notas de Crédito:** Devoluciones aprobadas por reclamos de post-facturación.
-* **IGV (18%):** Impuesto General a las Ventas sobre el subtotal neto.
+---
 
-### 3. Rol del Practicante de Soporte Operacional
-* Validar que la suma de consumos tasados coincida al 100% con los importes facturados por el motor de tasación (Rating Engine).
-* Detectar clientes con desviaciones atípicas para prevenir reclamos en Osiptel.
-* Distribuir los reportes diarios de conciliación antes de las 9:00 AM a la jefatura de operaciones.
+## 1. Ciclos de Facturación Masiva (*Billing Cycles*)
+
+Para distribuir la carga tecnológica de tasación (*rating engines*) y emisión de comprobantes, el parque de suscriptores se particiona en tres ciclos de corte:
+
+* **Ciclo 01 (C01):**
+  - **Día de Corte:** 1 de cada mes.
+  - **Periodo Facturado:** Consumos del mes anterior.
+  - **Emisión de Recibo:** Día 5.
+  - **Fecha de Vencimiento:** Día 25.
+  - **Segmento:** Personas y Residencial Lima Norte / Sur.
+* **Ciclo 15 (C15):**
+  - **Día de Corte:** 15 de cada mes.
+  - **Emisión de Recibo:** Día 20.
+  - **Fecha de Vencimiento:** Día 10 del mes subsiguiente.
+  - **Segmento:** Corporativo, Pyme y Fibra Empresas (B2B).
+* **Ciclo 28 (C28):**
+  - **Día de Corte:** 28 de cada mes.
+  - **Emisión de Recibo:** Día 2 del mes subsiguiente.
+  - **Fecha de Vencimiento:** Día 22 del mes subsiguiente.
+  - **Segmento:** Clientes Masivos Pospago y Provincias.
+
+---
+
+## 2. Estructura de un Recibo de Telecomunicaciones
+
+El cálculo contable de cada recibo de abonado sigue las normativas tributarias de **SUNAT** (18% IGV) y de protección al usuario de **Osiptel**:
+
+1. **Cargo Fijo Adelantado:** Cobro contractual por la tarifa plana del plan durante el periodo en curso.
+2. **Tráfico Adicional Tasado (CDRs):** Consumos excedentes de paquetes de datos, minutos a números especiales o roaming internacional tasados por el motor de red.
+3. **Descuentos / Promociones:** Bonificaciones comerciales (portabilidad, descuentos por retención).
+4. **Subtotal Gravado:** $\text{Subtotal} = \text{Cargo Fijo} + \text{Consumo Extra} - \text{Descuentos}$.
+5. **Impuesto General a las Ventas (IGV 18%):** $\text{IGV} = \text{Subtotal} \times 0.18$.
+6. **Monto Total Emitido:** $\text{Total} = \text{Subtotal} + \text{IGV}$.
+7. **Notas de Crédito y Ajustes:** Monto compensado ante reclamos fundados por fallas en tasación o indisponibilidad de servicio.
+
+---
+
+## 3. Rol del Especialista de Soporte Operacional & Revenue Assurance
+
+* **Auditoría Pre-Timbrado:** Conciliar el 100% de los CDRs generados contra los montos tasados antes de la emisión oficial.
+* **Detección Preventiva de Fugas (*Revenue Leakage*):** Identificar consumos con desviaciones anómalas ($> 2.5\times$ el promedio móvil de 3 periodos) para evitar reclamos ante entes reguladores.
+* **SLA de Conciliación:** Garantizar la distribución automatizada de los reportes operativos de cierre a primera hora (08:00 AM) para la jefatura de operaciones.

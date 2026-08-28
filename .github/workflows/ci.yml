@@ -1,0 +1,42 @@
+name: Telecom Analytics CI Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Generate Enterprise Telco Datasets
+      run: |
+        python src/generator.py
+
+    - name: Initialize and Populate SQLite Data Warehouse
+      run: |
+        python src/db_loader.py
+
+    - name: Execute ETL Pipeline & Generate Executive Excel
+      run: |
+        python src/etl_pipeline.py
+
+    - name: Run Automated Test Suite
+      run: |
+        pytest tests/ -v

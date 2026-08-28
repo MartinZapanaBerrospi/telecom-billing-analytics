@@ -17,6 +17,9 @@ CREATE TABLE dim_clientes (
     region               VARCHAR2(50)     NOT NULL, -- Lima Centro, Lima Norte, Arequipa, etc.
     correo_electronico   VARCHAR2(120),
     telefono_contacto    VARCHAR2(20),
+    id_plan_actual       NUMBER(6)        NOT NULL,
+    id_ciclo             NUMBER(4)        NOT NULL,
+    score_crediticio     NUMBER(4)        NOT NULL,
     fecha_alta           DATE             DEFAULT SYSDATE NOT NULL,
     estado_linea         VARCHAR2(20)     DEFAULT 'ACTIVO' NOT NULL, -- ACTIVO, SUSPENDIDO, CANCELADO
     
@@ -33,17 +36,16 @@ CREATE TABLE dim_planes (
     id_plan              NUMBER(6)        NOT NULL,
     codigo_plan          VARCHAR2(30)     NOT NULL,
     nombre_plan          VARCHAR2(100)    NOT NULL,
-    tipo_servicio        VARCHAR2(40)     NOT NULL, -- Postpago Movil, Fibra FTTH, Duo Hogar
+    segmento             VARCHAR2(40)     NOT NULL, -- Masivo Pospago, Premium Pospago, Residencial FTTH, B2B
+    tipo_servicio        VARCHAR2(40)     NOT NULL, -- Móvil, Fijo Internet, Multi-servicio, Telefonía IP
     cargo_fijo_mensual   NUMBER(10, 2)    NOT NULL,
     cuota_datos_gb       NUMBER(6, 2)     DEFAULT 0 NOT NULL,
-    minutos_voz          NUMBER(6)        DEFAULT 0 NOT NULL,
+    minutos_voz          VARCHAR2(20)     DEFAULT 'Ilimitado' NOT NULL,
     tarifa_gb_adicional  NUMBER(8, 2)     DEFAULT 5.00 NOT NULL,
-    es_ilimitado         CHAR(1)          DEFAULT 'N' NOT NULL,
     vigente              CHAR(1)          DEFAULT 'S' NOT NULL,
     
     CONSTRAINT pk_dim_planes PRIMARY KEY (id_plan),
     CONSTRAINT uk_plan_codigo UNIQUE (codigo_plan),
-    CONSTRAINT chk_plan_ilimitado CHECK (es_ilimitado IN ('S', 'N')),
     CONSTRAINT chk_plan_vigente CHECK (vigente IN ('S', 'N'))
 );
 

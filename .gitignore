@@ -3,6 +3,8 @@ __pycache__/
 *$py.class
 *.csv
 *.xlsx
+*.db
+.pytest_cache/
 .env
 .venv/
 env/

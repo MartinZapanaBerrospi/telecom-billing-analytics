@@ -68,48 +68,77 @@ flowchart TD
 
 El modelo fue diseñado siguiendo las mejores prácticas de **Kimball** para análisis analítico de alto rendimiento:
 
-```
-                  +---------------------------+
-                  |       dim_clientes        |
-                  +---------------------------+
-                  | PK  id_cliente            |
-                  |     tipo_documento        |
-                  |     numero_documento      |
-                  |     nombre_completo       |
-                  |     departamento          |
-                  |     score_crediticio      |
-                  +-------------+-------------+
-                                | 1
-                                |
-                                | N
-+---------------------+   +-----+---------------------+   +---------------------------+
-| dim_ciclos_facturac |   |   fact_facturas_emitidas  |   |        dim_planes         |
-+---------------------+   +---------------------------+   +---------------------------+
-| PK  id_ciclo        | 1 | PK  id_factura            | N | PK  id_plan               |
-|     codigo_ciclo    +---+ FK  id_cliente            +---+     nombre_plan           |
-|     dia_corte       | N | FK  id_plan               | 1 |     segmento              |
-|     dia_emision     |   | FK  id_ciclo              |   |     cargo_fijo            |
-|     dia_vencimiento |   |     periodo_facturacion   |   |     tarifa_mb_extra       |
-+---------------------+   |     monto_cargo_fijo      |   +---------------------------+
-                          |     monto_consumo_extra   |
-                          |     monto_total           | 1
-                          |     monto_ajustes         |
-                          |     monto_neto_facturado  |
-                          |     estado_pago           |
-                          |     dias_mora             |
-                          +-------------+-------------+
-                                        |
-                                        | 1..N
-                          +-------------+-------------+
-                          |   fact_ajustes_reclamos   |
-                          +---------------------------+
-                          | PK  id_ajuste             |
-                          | FK  id_factura            |
-                          | FK  id_cliente            |
-                          |     tipo_ajuste           |
-                          |     monto_aprobado        |
-                          |     analista_aprobador    |
-                          +---------------------------+
+```mermaid
+erDiagram
+    dim_clientes ||--o{ fact_facturas_emitidas : "1:N (id_cliente)"
+    dim_planes ||--o{ fact_facturas_emitidas : "1:N (id_plan)"
+    dim_ciclos_facturacion ||--o{ fact_facturas_emitidas : "1:N (id_ciclo)"
+    fact_facturas_emitidas ||--o{ fact_ajustes_reclamos : "1:N (id_factura)"
+    dim_clientes ||--o{ fact_consumos_cdr : "1:N (id_cliente)"
+    dim_planes ||--o{ fact_consumos_cdr : "1:N (id_plan)"
+
+    dim_clientes {
+        int id_cliente PK
+        string nombre_completo
+        string tipo_documento
+        string numero_documento
+        string segmento_cliente
+        string region
+        string estado_linea
+    }
+
+    dim_planes {
+        int id_plan PK
+        string codigo_plan
+        string nombre_plan
+        string segmento
+        float cargo_fijo_mensual
+        float cuota_datos_gb
+    }
+
+    dim_ciclos_facturacion {
+        int id_ciclo PK
+        string codigo_ciclo
+        int dia_corte
+        int dia_emision
+        int dia_vencimiento
+    }
+
+    fact_facturas_emitidas {
+        int id_factura PK
+        int id_cliente FK
+        int id_plan FK
+        int id_ciclo FK
+        string periodo_facturacion
+        float monto_cargo_fijo
+        float monto_consumo_extra
+        float subtotal
+        float monto_igv
+        float monto_total
+        float monto_ajustes
+        float monto_neto_facturado
+        string estado_factura
+    }
+
+    fact_ajustes_reclamos {
+        int id_ajuste PK
+        int id_factura FK
+        int id_cliente FK
+        string tipo_incidencia
+        float monto_reclamado
+        float monto_reconocido
+        string estado_reclamo
+    }
+
+    fact_consumos_cdr {
+        int id_cdr PK
+        int id_cliente FK
+        int id_plan FK
+        string tipo_trafico
+        float volumen_mb
+        int duracion_segundos
+        float costo_tasado
+    }
 ```
 
 ---
@@ -203,7 +232,7 @@ CALCULATE(
 
 ---
 
-## 🚀 Guía de Reproducción (1 Comando)
+## 🚀 Guía de Reproducción End-to-End
 
 ### 1. Clonar el repositorio
 ```bash
@@ -216,13 +245,30 @@ cd telecom-billing-analytics
 pip install -r requirements.txt
 ```
 
-### 3. Generar dataset masivo y ejecutar el Pipeline ETL
+### 3. Ejecutar Pipeline de Datos & DWH
 ```bash
+# 1. Generar datasets masivos (+100,000 registros con CDRs y facturación)
 python src/generator.py
+
+# 2. Inicializar DWH Local en SQLite y ejecutar consultas analíticas avanzadas
+python src/db_loader.py
+
+# 3. Ejecutar Pipeline ETL y generar Reporte Operacional Corporativo en Excel
 python src/etl_pipeline.py
+
+# 4. Validar integridad de datos con suite de pruebas automatizadas
+pytest tests/ -v
 ```
 
-El pipeline generará el reporte ejecutivo multiactivo formateado en `data/Reporte_Operacional_PostFacturacion.xlsx`.
+---
+
+## 📊 Integración con Power BI (.pbip & MCP Modeling)
+
+El modelo está preparado para ser consumido en **Power BI Desktop** bajo la arquitectura moderna **PBIP (Power BI Project)**:
+
+1. **Importación de Datos**: Conectar a los archivos CSV de `/data` o a la base de datos `data/telecom_analytics.db`.
+2. **Control de Versiones Git (.pbip)**: Guardar el archivo como formato de proyecto `.pbip` en la carpeta `powerbi/` para versionar las definiciones semánticas en TMDL.
+3. **Modelado y Medidas Automatizadas**: Con el MCP `powerbi-modeling-mcp`, el modelo de relaciones en estrella (1:*), jerarquías de tiempo y biblioteca de medidas DAX se despliegan automáticamente de forma programática.
 
 ---
 
