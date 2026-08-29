@@ -73,6 +73,7 @@ relationship AutoDetected_a6e2e7aa-4a1d-450f-997a-87b00e05ceb8
 	toColumn: dim_planes.id_plan
 
 relationship AutoDetected_7758405c-e93f-4307-beaa-ef140f983510
+	isActive: false
 	fromColumn: fact_ajustes_reclamos.id_factura
 	toColumn: fact_facturas_emitidas.id_factura
 
