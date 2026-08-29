@@ -4,13 +4,13 @@
     {
       "ordinal": 0,
       "scrollPosition": {
-        "x": 0,
+        "x": 6,
         "y": 0
       },
       "nodes": [
         {
           "location": {
-            "x": 0,
+            "x": 533,
             "y": 0
           },
           "nodeIndex": "dim_clientes",
@@ -24,7 +24,7 @@
         {
           "location": {
             "x": 0,
-            "y": 413
+            "y": 162
           },
           "nodeIndex": "dim_planes",
           "nodeLineageTag": "bcb51f17-1105-4324-ae27-77f20e516bf3",
@@ -36,8 +36,8 @@
         },
         {
           "location": {
-            "x": 449,
-            "y": 0
+            "x": 1010,
+            "y": 206
           },
           "nodeIndex": "dim_ciclos_facturacion",
           "nodeLineageTag": "25f34a09-42fd-41ed-9eb2-e2c2cfcb7dcf",
@@ -49,8 +49,8 @@
         },
         {
           "location": {
-            "x": 438,
-            "y": 276
+            "x": 251,
+            "y": 356
           },
           "nodeIndex": "fact_ajustes_reclamos",
           "nodeLineageTag": "b84c5451-6ae6-445f-9a3b-44649a4f3205",
@@ -62,8 +62,8 @@
         },
         {
           "location": {
-            "x": 691,
-            "y": 586
+            "x": 527,
+            "y": 427
           },
           "nodeIndex": "fact_consumos_cdr",
           "nodeLineageTag": "36591c8d-31f8-4129-9f86-96c83ebd4f14",
@@ -75,8 +75,8 @@
         },
         {
           "location": {
-            "x": 849,
-            "y": 213
+            "x": 830,
+            "y": 475
           },
           "nodeIndex": "fact_facturas_emitidas",
           "nodeLineageTag": "1b195718-ca7f-4565-9226-b14fb0bcf5bd",
