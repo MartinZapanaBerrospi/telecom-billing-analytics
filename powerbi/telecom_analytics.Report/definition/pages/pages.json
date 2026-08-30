@@ -1,7 +1,9 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
   "pageOrder": [
-    "b80a9eb5db373f1d3235"
+    "page_01_resumen",
+    "page_02_auditoria",
+    "page_03_cobranzas"
   ],
-  "activePageName": "b80a9eb5db373f1d3235"
+  "activePageName": "page_01_resumen"
 }
