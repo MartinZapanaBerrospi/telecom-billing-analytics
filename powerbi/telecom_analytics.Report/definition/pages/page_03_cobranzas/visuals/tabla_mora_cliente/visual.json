@@ -3,9 +3,9 @@
   "name": "tabla_mora_cliente",
   "position": {
     "x": 25,
-    "y": 695,
+    "y": 690,
     "width": 1870,
-    "height": 355,
+    "height": 360,
     "z": 1000
   },
   "visual": {
@@ -54,7 +54,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "12D"
                 }
               }
             }
@@ -73,7 +73,7 @@
             },
             "color": {
               "solid": {
-                "color": "#D1D5DB"
+                "color": "#94A3B8"
               }
             },
             "position": {

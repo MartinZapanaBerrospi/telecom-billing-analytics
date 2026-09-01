@@ -3,9 +3,9 @@
   "name": "card_tasa_error",
   "position": {
     "x": 25,
-    "y": 95,
+    "y": 100,
     "width": 445,
-    "height": 130,
+    "height": 125,
     "z": 1000
   },
   "visual": {
@@ -54,7 +54,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "12D"
                 }
               }
             }
@@ -73,7 +73,7 @@
             },
             "color": {
               "solid": {
-                "color": "#D1D5DB"
+                "color": "#94A3B8"
               }
             },
             "position": {

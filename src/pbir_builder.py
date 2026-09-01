@@ -25,7 +25,7 @@ def get_container_styling():
                 "properties": {
                     "show": {"expr": {"Literal": {"Value": "true"}}},
                     "color": {"solid": {"color": "#E2E8F0"}},
-                    "radius": {"expr": {"Literal": {"Value": "10D"}}}
+                    "radius": {"expr": {"Literal": {"Value": "12D"}}}
                 }
             }
         ],
@@ -33,7 +33,7 @@ def get_container_styling():
             {
                 "properties": {
                     "show": {"expr": {"Literal": {"Value": "true"}}},
-                    "color": {"solid": {"color": "#D1D5DB"}},
+                    "color": {"solid": {"color": "#94A3B8"}},
                     "position": {"expr": {"Literal": {"Value": "'Outer'"}}},
                     "preset": {"expr": {"Literal": {"Value": "'BottomRight'"}}}
                 }
@@ -49,7 +49,7 @@ def generate_header_container(v_id, title_text, subtitle_text, page_badge):
             "x": 25,
             "y": 15,
             "width": 1870,
-            "height": 70,
+            "height": 75,
             "z": 1000
         },
         "visual": {
@@ -69,7 +69,7 @@ def generate_header_container(v_id, title_text, subtitle_text, page_badge):
                         "properties": {
                             "show": {"expr": {"Literal": {"Value": "true"}}},
                             "color": {"solid": {"color": "#0F233D"}},
-                            "radius": {"expr": {"Literal": {"Value": "8D"}}}
+                            "radius": {"expr": {"Literal": {"Value": "10D"}}}
                         }
                     }
                 ],
@@ -77,7 +77,7 @@ def generate_header_container(v_id, title_text, subtitle_text, page_badge):
                     {
                         "properties": {
                             "show": {"expr": {"Literal": {"Value": "true"}}},
-                            "color": {"solid": {"color": "#94A3B8"}},
+                            "color": {"solid": {"color": "#64748B"}},
                             "position": {"expr": {"Literal": {"Value": "'Outer'"}}},
                             "preset": {"expr": {"Literal": {"Value": "'BottomRight'"}}}
                         }
@@ -95,17 +95,17 @@ def generate_header_container(v_id, title_text, subtitle_text, page_badge):
                                         {
                                             "value": f"  📡  {title_text}   ",
                                             "textStyle": {
-                                                "fontFamily": "Segoe UI Semibold",
-                                                "fontSize": "17pt",
+                                                "fontFamily": "Segoe UI",
+                                                "fontSize": "22pt",
                                                 "color": "#FFFFFF",
                                                 "fontWeight": "bold"
                                             }
                                         },
                                         {
-                                            "value": f" |   {subtitle_text}                                                                                                                    ",
+                                            "value": f" |   {subtitle_text}                                                                                                    ",
                                             "textStyle": {
                                                 "fontFamily": "Segoe UI",
-                                                "fontSize": "11pt",
+                                                "fontSize": "13pt",
                                                 "color": "#93C5FD"
                                             }
                                         },
@@ -113,8 +113,9 @@ def generate_header_container(v_id, title_text, subtitle_text, page_badge):
                                             "value": f"[{page_badge}]",
                                             "textStyle": {
                                                 "fontFamily": "Segoe UI Semibold",
-                                                "fontSize": "10pt",
-                                                "color": "#38BDF8"
+                                                "fontSize": "11pt",
+                                                "color": "#38BDF8",
+                                                "fontWeight": "bold"
                                             }
                                         }
                                     ]
@@ -196,31 +197,31 @@ def build_full_report():
         {
             "id": "page_01_resumen",
             "displayName": "📊 Resumen Ejecutivo",
-            "header": ("TELECOM BILLING ANALYTICS", "Tablero Ejecutivo de Cierre & Control de Ciclos de Facturación", "C-LEVEL OVERVIEW"),
+            "header": ("TELECOM BILLING ANALYTICS", "Tablero Ejecutivo & Control de Ciclos de Facturación", "C-LEVEL OVERVIEW"),
             "visuals": [
                 # 5 KPI Cards Superiores
-                ("card_fact_total", "card", 25, 95, 355, 130, {"Values": [{"entity": "_Medidas", "property": "Facturación Total", "isMeasure": True}]}),
-                ("card_fact_neta", "card", 395, 95, 355, 130, {"Values": [{"entity": "_Medidas", "property": "Facturación Neta", "isMeasure": True}]}),
-                ("card_var_mom", "card", 765, 95, 355, 130, {"Values": [{"entity": "_Medidas", "property": "Variación MoM %", "isMeasure": True}]}),
-                ("card_suscriptores", "card", 1135, 95, 355, 130, {"Values": [{"entity": "_Medidas", "property": "Total Suscriptores", "isMeasure": True}]}),
-                ("card_efectividad", "card", 1505, 95, 390, 130, {"Values": [{"entity": "_Medidas", "property": "Efectividad Cobranza %", "isMeasure": True}]}),
+                ("card_fact_total", "card", 25, 100, 355, 125, {"Values": [{"entity": "_Medidas", "property": "Facturación Total", "isMeasure": True}]}),
+                ("card_fact_neta", "card", 395, 100, 355, 125, {"Values": [{"entity": "_Medidas", "property": "Facturación Neta", "isMeasure": True}]}),
+                ("card_var_mom", "card", 765, 100, 355, 125, {"Values": [{"entity": "_Medidas", "property": "Variación MoM %", "isMeasure": True}]}),
+                ("card_suscriptores", "card", 1135, 100, 355, 125, {"Values": [{"entity": "_Medidas", "property": "Total Suscriptores", "isMeasure": True}]}),
+                ("card_efectividad", "card", 1505, 100, 390, 125, {"Values": [{"entity": "_Medidas", "property": "Efectividad Cobranza %", "isMeasure": True}]}),
                 # Gráfico de Evolución Temporal
-                ("chart_evolucion", "lineChart", 25, 240, 930, 440, {
+                ("chart_evolucion", "lineChart", 25, 235, 930, 445, {
                     "Category": [{"entity": "dim_calendario", "property": "Periodo", "isMeasure": False}],
                     "Y": [{"entity": "_Medidas", "property": "Facturación Neta", "isMeasure": True}]
                 }),
                 # Gráfico Donut de Ciclos de Corte
-                ("chart_ciclos", "donutChart", 975, 240, 440, 440, {
+                ("chart_ciclos", "donutChart", 975, 235, 440, 445, {
                     "Category": [{"entity": "dim_ciclos_facturacion", "property": "codigo_ciclo", "isMeasure": False}],
                     "Y": [{"entity": "_Medidas", "property": "Facturación Neta", "isMeasure": True}]
                 }),
                 # Gráfico Barras por Segmento
-                ("chart_segmentos", "clusteredBarChart", 1435, 240, 460, 440, {
+                ("chart_segmentos", "clusteredBarChart", 1435, 235, 460, 445, {
                     "Category": [{"entity": "dim_planes", "property": "segmento", "isMeasure": False}],
                     "Y": [{"entity": "_Medidas", "property": "Total Cargo Fijo", "isMeasure": True}]
                 }),
                 # Tabla Detallada por Plan Tarifario
-                ("tabla_planes", "tableEx", 25, 695, 1870, 355, {
+                ("tabla_planes", "tableEx", 25, 690, 1870, 360, {
                     "Values": [
                         {"entity": "dim_planes", "property": "nombre_plan", "isMeasure": False},
                         {"entity": "dim_planes", "property": "segmento", "isMeasure": False},
@@ -240,22 +241,22 @@ def build_full_report():
             "header": ("REVENUE ASSURANCE & AUDITORÍA", "Conciliación Pre-Timbrado, Tasación de Red (CDRs) y Fugas de Ingreso", "AUDIT & FRAUD CONTROL"),
             "visuals": [
                 # 4 KPI Cards Superiores
-                ("card_tasa_error", "card", 25, 95, 445, 130, {"Values": [{"entity": "_Medidas", "property": "Tasa Error Tasación %", "isMeasure": True}]}),
-                ("card_total_nc", "card", 485, 95, 445, 130, {"Values": [{"entity": "_Medidas", "property": "Total Notas Crédito", "isMeasure": True}]}),
-                ("card_total_cdrs", "card", 945, 95, 445, 130, {"Values": [{"entity": "_Medidas", "property": "Total CDRs Tasados", "isMeasure": True}]}),
-                ("card_total_extra", "card", 1405, 95, 490, 130, {"Values": [{"entity": "_Medidas", "property": "Total Consumo Extra", "isMeasure": True}]}),
-                # Gráfico Columnas: Tráfico tasado con la medida SUM
-                ("chart_trafico_cdrs", "clusteredColumnChart", 25, 240, 915, 440, {
+                ("card_tasa_error", "card", 25, 100, 445, 125, {"Values": [{"entity": "_Medidas", "property": "Tasa Error Tasación %", "isMeasure": True}]}),
+                ("card_total_nc", "card", 485, 100, 445, 125, {"Values": [{"entity": "_Medidas", "property": "Total Notas Crédito", "isMeasure": True}]}),
+                ("card_total_cdrs", "card", 945, 100, 445, 125, {"Values": [{"entity": "_Medidas", "property": "Total CDRs Tasados", "isMeasure": True}]}),
+                ("card_total_extra", "card", 1405, 100, 490, 125, {"Values": [{"entity": "_Medidas", "property": "Total Consumo Extra", "isMeasure": True}]}),
+                # Gráfico Columnas: Tráfico tasado con medida SUM
+                ("chart_trafico_cdrs", "clusteredColumnChart", 25, 235, 915, 445, {
                     "Category": [{"entity": "fact_consumos_cdr", "property": "tipo_trafico", "isMeasure": False}],
                     "Y": [{"entity": "_Medidas", "property": "Total Costo Tasado CDR", "isMeasure": True}]
                 }),
-                # Gráfico Donut: Reclamos agrupados con la medida SUM
-                ("chart_incidencias", "donutChart", 960, 240, 935, 440, {
+                # Gráfico Donut: Reclamos agrupados con medida SUM
+                ("chart_incidencias", "donutChart", 960, 235, 935, 445, {
                     "Category": [{"entity": "fact_ajustes_reclamos", "property": "tipo_incidencia", "isMeasure": False}],
                     "Y": [{"entity": "_Medidas", "property": "Total Monto Ajustado NC", "isMeasure": True}]
                 }),
                 # Tabla Detallada de Auditoría y Reclamos
-                ("tabla_ajustes", "tableEx", 25, 695, 1870, 355, {
+                ("tabla_ajustes", "tableEx", 25, 690, 1870, 360, {
                     "Values": [
                         {"entity": "fact_ajustes_reclamos", "property": "numero_reclamo", "isMeasure": False},
                         {"entity": "fact_ajustes_reclamos", "property": "periodo_facturacion", "isMeasure": False},
@@ -274,21 +275,21 @@ def build_full_report():
             "header": ("GESTIÓN DE COBRANZAS & MOROSIDAD", "Recaudación Efectiva, Días de Mora (DSO) y Exposición al Riesgo", "CREDIT & COLLECTIONS"),
             "visuals": [
                 # 3 KPI Cards Superiores
-                ("card_monto_recaudado", "card", 25, 95, 595, 130, {"Values": [{"entity": "_Medidas", "property": "Monto Recaudado", "isMeasure": True}]}),
-                ("card_cartera_mora", "card", 640, 95, 595, 130, {"Values": [{"entity": "_Medidas", "property": "Cartera en Mora", "isMeasure": True}]}),
-                ("card_dias_mora", "card", 1255, 95, 640, 130, {"Values": [{"entity": "_Medidas", "property": "Promedio Días Mora", "isMeasure": True}]}),
+                ("card_monto_recaudado", "card", 25, 100, 595, 125, {"Values": [{"entity": "_Medidas", "property": "Monto Recaudado", "isMeasure": True}]}),
+                ("card_cartera_mora", "card", 640, 100, 595, 125, {"Values": [{"entity": "_Medidas", "property": "Cartera en Mora", "isMeasure": True}]}),
+                ("card_dias_mora", "card", 1255, 100, 640, 125, {"Values": [{"entity": "_Medidas", "property": "Promedio Días Mora", "isMeasure": True}]}),
                 # Gráfico Barras: Morosidad por Región
-                ("chart_mora_region", "clusteredBarChart", 25, 240, 915, 440, {
+                ("chart_mora_region", "clusteredBarChart", 25, 235, 915, 445, {
                     "Category": [{"entity": "dim_clientes", "property": "region", "isMeasure": False}],
                     "Y": [{"entity": "_Medidas", "property": "Cartera en Mora", "isMeasure": True}]
                 }),
                 # Gráfico Donut: Estado de Facturación
-                ("chart_estado_facturas", "donutChart", 960, 240, 935, 440, {
+                ("chart_estado_facturas", "donutChart", 960, 235, 935, 445, {
                     "Category": [{"entity": "fact_facturas_emitidas", "property": "estado_factura", "isMeasure": False}],
                     "Y": [{"entity": "_Medidas", "property": "Facturación Total", "isMeasure": True}]
                 }),
                 # Tabla de Riesgo por Segmento de Suscriptores
-                ("tabla_mora_cliente", "tableEx", 25, 695, 1870, 355, {
+                ("tabla_mora_cliente", "tableEx", 25, 690, 1870, 360, {
                     "Values": [
                         {"entity": "dim_clientes", "property": "region", "isMeasure": False},
                         {"entity": "dim_clientes", "property": "segmento_cliente", "isMeasure": False},
@@ -309,7 +310,7 @@ def build_full_report():
         visuals_dir = os.path.join(p_folder, "visuals")
         os.makedirs(visuals_dir, exist_ok=True)
 
-        # Configurar fondo del lienzo en gris suave corporativo #F0F2F6
+        # Fondo del lienzo
         page_json = {
             "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
             "name": p["id"],
@@ -341,7 +342,7 @@ def build_full_report():
         with open(os.path.join(p_folder, "page.json"), "w", encoding="utf-8") as f:
             json.dump(page_json, f, indent=2, ensure_ascii=False)
 
-        # 1. Crear Header Banner institucional
+        # 1. Header Banner
         title, sub, badge = p["header"]
         header_container = generate_header_container("banner_header", title, sub, badge)
         header_folder = os.path.join(visuals_dir, "banner_header")
@@ -349,7 +350,7 @@ def build_full_report():
         with open(os.path.join(header_folder, "visual.json"), "w", encoding="utf-8") as f:
             json.dump(header_container, f, indent=2, ensure_ascii=False)
 
-        # 2. Crear visuales con bordes redondeados y sombras
+        # 2. Visuales
         for v_id, v_type, x, y, w, h, projections in p["visuals"]:
             v_folder = os.path.join(visuals_dir, v_id)
             os.makedirs(v_folder, exist_ok=True)
@@ -357,7 +358,7 @@ def build_full_report():
             with open(os.path.join(v_folder, "visual.json"), "w", encoding="utf-8") as f:
                 json.dump(v_json, f, indent=2, ensure_ascii=False)
 
-    print("[SUCCESS] PBIR generado con fondo #F0F2F6, bordes redondeados (10px), sombras dropShadow y medidas corregidas.")
+    print("[SUCCESS] Reporte PBIR actualizado con diseño Vantage Assurance de Stitch.")
 
 if __name__ == "__main__":
     build_full_report()

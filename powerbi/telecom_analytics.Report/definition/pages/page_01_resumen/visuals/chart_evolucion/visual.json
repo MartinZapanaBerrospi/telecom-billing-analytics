@@ -3,9 +3,9 @@
   "name": "chart_evolucion",
   "position": {
     "x": 25,
-    "y": 240,
+    "y": 235,
     "width": 930,
-    "height": 440,
+    "height": 445,
     "z": 1000
   },
   "visual": {
@@ -54,7 +54,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "12D"
                 }
               }
             }
@@ -73,7 +73,7 @@
             },
             "color": {
               "solid": {
-                "color": "#D1D5DB"
+                "color": "#94A3B8"
               }
             },
             "position": {

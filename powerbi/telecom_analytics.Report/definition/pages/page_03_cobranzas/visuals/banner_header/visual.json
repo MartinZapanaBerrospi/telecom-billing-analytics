@@ -5,7 +5,7 @@
     "x": 25,
     "y": 15,
     "width": 1870,
-    "height": 70,
+    "height": 75,
     "z": 1000
   },
   "visual": {
@@ -54,7 +54,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "10D"
                 }
               }
             }
@@ -73,7 +73,7 @@
             },
             "color": {
               "solid": {
-                "color": "#94A3B8"
+                "color": "#64748B"
               }
             },
             "position": {
@@ -105,17 +105,17 @@
                   {
                     "value": "  📡  GESTIÓN DE COBRANZAS & MOROSIDAD   ",
                     "textStyle": {
-                      "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "17pt",
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "22pt",
                       "color": "#FFFFFF",
                       "fontWeight": "bold"
                     }
                   },
                   {
-                    "value": " |   Recaudación Efectiva, Días de Mora (DSO) y Exposición al Riesgo                                                                                                                    ",
+                    "value": " |   Recaudación Efectiva, Días de Mora (DSO) y Exposición al Riesgo                                                                                                    ",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
-                      "fontSize": "11pt",
+                      "fontSize": "13pt",
                       "color": "#93C5FD"
                     }
                   },
@@ -123,8 +123,9 @@
                     "value": "[CREDIT & COLLECTIONS]",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
-                      "fontSize": "10pt",
-                      "color": "#38BDF8"
+                      "fontSize": "11pt",
+                      "color": "#38BDF8",
+                      "fontWeight": "bold"
                     }
                   }
                 ]
