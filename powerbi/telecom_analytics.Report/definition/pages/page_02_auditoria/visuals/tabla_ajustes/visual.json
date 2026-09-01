@@ -1,0 +1,100 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "tabla_ajustes",
+  "position": {
+    "x": 30,
+    "y": 690,
+    "width": 1860,
+    "height": 360,
+    "z": 1000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_ajustes_reclamos"
+                    }
+                  },
+                  "Property": "numero_reclamo"
+                }
+              },
+              "queryRef": "fact_ajustes_reclamos.numero_reclamo"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_ajustes_reclamos"
+                    }
+                  },
+                  "Property": "periodo_facturacion"
+                }
+              },
+              "queryRef": "fact_ajustes_reclamos.periodo_facturacion"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_ajustes_reclamos"
+                    }
+                  },
+                  "Property": "tipo_incidencia"
+                }
+              },
+              "queryRef": "fact_ajustes_reclamos.tipo_incidencia"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_ajustes_reclamos"
+                    }
+                  },
+                  "Property": "monto_reclamado"
+                }
+              },
+              "queryRef": "fact_ajustes_reclamos.monto_reclamado"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_ajustes_reclamos"
+                    }
+                  },
+                  "Property": "monto_reconocido"
+                }
+              },
+              "queryRef": "fact_ajustes_reclamos.monto_reconocido"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_ajustes_reclamos"
+                    }
+                  },
+                  "Property": "estado_reclamo"
+                }
+              },
+              "queryRef": "fact_ajustes_reclamos.estado_reclamo"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

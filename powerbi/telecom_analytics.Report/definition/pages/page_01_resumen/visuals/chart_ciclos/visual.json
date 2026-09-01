@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "chart_ciclos",
+  "position": {
+    "x": 1000,
+    "y": 200,
+    "width": 430,
+    "height": 470,
+    "z": 1000
+  },
+  "visual": {
+    "visualType": "donutChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_ciclos_facturacion"
+                    }
+                  },
+                  "Property": "codigo_ciclo"
+                }
+              },
+              "queryRef": "dim_ciclos_facturacion.codigo_ciclo"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Facturación Neta"
+                }
+              },
+              "queryRef": "_Medidas.Facturación Neta"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

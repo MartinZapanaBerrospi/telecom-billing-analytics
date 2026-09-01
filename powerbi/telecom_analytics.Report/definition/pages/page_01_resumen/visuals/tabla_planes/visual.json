@@ -1,0 +1,113 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "tabla_planes",
+  "position": {
+    "x": 30,
+    "y": 690,
+    "width": 1860,
+    "height": 360,
+    "z": 1000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_planes"
+                    }
+                  },
+                  "Property": "nombre_plan"
+                }
+              },
+              "queryRef": "dim_planes.nombre_plan"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_planes"
+                    }
+                  },
+                  "Property": "segmento"
+                }
+              },
+              "queryRef": "dim_planes.segmento"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_planes"
+                    }
+                  },
+                  "Property": "tipo_servicio"
+                }
+              },
+              "queryRef": "dim_planes.tipo_servicio"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Total Suscriptores"
+                }
+              },
+              "queryRef": "_Medidas.Total Suscriptores"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Total Cargo Fijo"
+                }
+              },
+              "queryRef": "_Medidas.Total Cargo Fijo"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Facturación Total"
+                }
+              },
+              "queryRef": "_Medidas.Facturación Total"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Facturación Neta"
+                }
+              },
+              "queryRef": "_Medidas.Facturación Neta"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
