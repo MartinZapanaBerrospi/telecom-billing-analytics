@@ -107,6 +107,21 @@ table _Medidas
 		displayFolder: "3. Revenue Assurance & KPIs"
 		lineageTag: ffffffff-ffff-ffff-ffff-ffffffffffff
 
+	measure 'Total Costo Tasado CDR' = SUM(fact_consumos_cdr[costo_tasado])
+		formatString: "S/ "#,##0.00
+		displayFolder: "3. Revenue Assurance & KPIs"
+		lineageTag: 11223344-5566-7788-9900-aabbccddeeff
+
+	measure 'Total Monto Ajustado NC' = SUM(fact_ajustes_reclamos[monto_reconocido])
+		formatString: "S/ "#,##0.00
+		displayFolder: "3. Revenue Assurance & KPIs"
+		lineageTag: 22334455-6677-8899-0011-bbccddeeff00
+
+	measure 'Total Reclamos Registrados' = COUNTROWS(fact_ajustes_reclamos)
+		formatString: #,##0
+		displayFolder: "3. Revenue Assurance & KPIs"
+		lineageTag: 33445566-7788-9900-1122-ccddeeff0011
+
 	column Valor
 		dataType: int64
 		isHidden

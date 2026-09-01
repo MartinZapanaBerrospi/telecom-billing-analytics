@@ -9,40 +9,112 @@ if sys.stdout.encoding != 'utf-8':
     except Exception:
         pass
 
-def generate_header_container(v_id, title_text, subtitle_text):
+def get_container_styling():
+    return {
+        "background": [
+            {
+                "properties": {
+                    "show": {"expr": {"Literal": {"Value": "true"}}},
+                    "color": {"solid": {"color": "#FFFFFF"}},
+                    "transparency": {"expr": {"Literal": {"Value": "0D"}}}
+                }
+            }
+        ],
+        "border": [
+            {
+                "properties": {
+                    "show": {"expr": {"Literal": {"Value": "true"}}},
+                    "color": {"solid": {"color": "#E2E8F0"}},
+                    "radius": {"expr": {"Literal": {"Value": "10D"}}}
+                }
+            }
+        ],
+        "dropShadow": [
+            {
+                "properties": {
+                    "show": {"expr": {"Literal": {"Value": "true"}}},
+                    "color": {"solid": {"color": "#D1D5DB"}},
+                    "position": {"expr": {"Literal": {"Value": "'Outer'"}}},
+                    "preset": {"expr": {"Literal": {"Value": "'BottomRight'"}}}
+                }
+            }
+        ]
+    }
+
+def generate_header_container(v_id, title_text, subtitle_text, page_badge):
     return {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
         "name": v_id,
         "position": {
-            "x": 30,
+            "x": 25,
             "y": 15,
-            "width": 1860,
-            "height": 65,
+            "width": 1870,
+            "height": 70,
             "z": 1000
         },
         "visual": {
             "visualType": "textbox",
+            "visualContainerObjects": {
+                "background": [
+                    {
+                        "properties": {
+                            "show": {"expr": {"Literal": {"Value": "true"}}},
+                            "color": {"solid": {"color": "#1B365D"}},
+                            "transparency": {"expr": {"Literal": {"Value": "0D"}}}
+                        }
+                    }
+                ],
+                "border": [
+                    {
+                        "properties": {
+                            "show": {"expr": {"Literal": {"Value": "true"}}},
+                            "color": {"solid": {"color": "#0F233D"}},
+                            "radius": {"expr": {"Literal": {"Value": "8D"}}}
+                        }
+                    }
+                ],
+                "dropShadow": [
+                    {
+                        "properties": {
+                            "show": {"expr": {"Literal": {"Value": "true"}}},
+                            "color": {"solid": {"color": "#94A3B8"}},
+                            "position": {"expr": {"Literal": {"Value": "'Outer'"}}},
+                            "preset": {"expr": {"Literal": {"Value": "'BottomRight'"}}}
+                        }
+                    }
+                ]
+            },
             "objects": {
                 "general": [
                     {
                         "properties": {
                             "paragraphs": [
                                 {
+                                    "horizontalTextAlignment": "left",
                                     "textRuns": [
                                         {
-                                            "value": f"{title_text}   ",
+                                            "value": f"  📡  {title_text}   ",
                                             "textStyle": {
                                                 "fontFamily": "Segoe UI Semibold",
-                                                "fontSize": "16pt",
-                                                "color": "#1B365D"
+                                                "fontSize": "17pt",
+                                                "color": "#FFFFFF",
+                                                "fontWeight": "bold"
                                             }
                                         },
                                         {
-                                            "value": f"|   {subtitle_text}",
+                                            "value": f" |   {subtitle_text}                                                                                                                    ",
                                             "textStyle": {
                                                 "fontFamily": "Segoe UI",
-                                                "fontSize": "12pt",
-                                                "color": "#5E6C84"
+                                                "fontSize": "11pt",
+                                                "color": "#93C5FD"
+                                            }
+                                        },
+                                        {
+                                            "value": f"[{page_badge}]",
+                                            "textStyle": {
+                                                "fontFamily": "Segoe UI Semibold",
+                                                "fontSize": "10pt",
+                                                "color": "#38BDF8"
                                             }
                                         }
                                     ]
@@ -92,6 +164,7 @@ def generate_visual_container(v_id, v_type, x, y, w, h, projections_by_role):
         },
         "visual": {
             "visualType": v_type,
+            "visualContainerObjects": get_container_styling(),
             "query": {
                 "queryState": query_state
             }
@@ -123,37 +196,38 @@ def build_full_report():
         {
             "id": "page_01_resumen",
             "displayName": "📊 Resumen Ejecutivo",
-            "header": ("TELECOM BILLING ANALYTICS", "Tablero Ejecutivo & Control de Ciclos de Facturación"),
+            "header": ("TELECOM BILLING ANALYTICS", "Tablero Ejecutivo de Cierre & Control de Ciclos de Facturación", "C-LEVEL OVERVIEW"),
             "visuals": [
-                # 5 KPI Cards
-                ("card_fact_total", "card", 30, 90, 350, 130, {"Values": [{"entity": "_Medidas", "property": "Facturación Total", "isMeasure": True}]}),
-                ("card_fact_neta", "card", 400, 90, 350, 130, {"Values": [{"entity": "_Medidas", "property": "Facturación Neta", "isMeasure": True}]}),
-                ("card_var_mom", "card", 770, 90, 350, 130, {"Values": [{"entity": "_Medidas", "property": "Variación MoM %", "isMeasure": True}]}),
-                ("card_suscriptores", "card", 1140, 90, 350, 130, {"Values": [{"entity": "_Medidas", "property": "Total Suscriptores", "isMeasure": True}]}),
-                ("card_efectividad", "card", 1510, 90, 380, 130, {"Values": [{"entity": "_Medidas", "property": "Efectividad Cobranza %", "isMeasure": True}]}),
-                # Gráfico Temporal
-                ("chart_evolucion", "lineChart", 30, 240, 950, 440, {
+                # 5 KPI Cards Superiores
+                ("card_fact_total", "card", 25, 95, 355, 130, {"Values": [{"entity": "_Medidas", "property": "Facturación Total", "isMeasure": True}]}),
+                ("card_fact_neta", "card", 395, 95, 355, 130, {"Values": [{"entity": "_Medidas", "property": "Facturación Neta", "isMeasure": True}]}),
+                ("card_var_mom", "card", 765, 95, 355, 130, {"Values": [{"entity": "_Medidas", "property": "Variación MoM %", "isMeasure": True}]}),
+                ("card_suscriptores", "card", 1135, 95, 355, 130, {"Values": [{"entity": "_Medidas", "property": "Total Suscriptores", "isMeasure": True}]}),
+                ("card_efectividad", "card", 1505, 95, 390, 130, {"Values": [{"entity": "_Medidas", "property": "Efectividad Cobranza %", "isMeasure": True}]}),
+                # Gráfico de Evolución Temporal
+                ("chart_evolucion", "lineChart", 25, 240, 930, 440, {
                     "Category": [{"entity": "dim_calendario", "property": "Periodo", "isMeasure": False}],
                     "Y": [{"entity": "_Medidas", "property": "Facturación Neta", "isMeasure": True}]
                 }),
-                # Gráfico Donut Ciclos
-                ("chart_ciclos", "donutChart", 1000, 240, 430, 440, {
+                # Gráfico Donut de Ciclos de Corte
+                ("chart_ciclos", "donutChart", 975, 240, 440, 440, {
                     "Category": [{"entity": "dim_ciclos_facturacion", "property": "codigo_ciclo", "isMeasure": False}],
                     "Y": [{"entity": "_Medidas", "property": "Facturación Neta", "isMeasure": True}]
                 }),
-                # Gráfico Barras Segmento
-                ("chart_segmentos", "clusteredBarChart", 1450, 240, 440, 440, {
+                # Gráfico Barras por Segmento
+                ("chart_segmentos", "clusteredBarChart", 1435, 240, 460, 440, {
                     "Category": [{"entity": "dim_planes", "property": "segmento", "isMeasure": False}],
                     "Y": [{"entity": "_Medidas", "property": "Total Cargo Fijo", "isMeasure": True}]
                 }),
-                # Tabla Detallada
-                ("tabla_planes", "tableEx", 30, 700, 1860, 350, {
+                # Tabla Detallada por Plan Tarifario
+                ("tabla_planes", "tableEx", 25, 695, 1870, 355, {
                     "Values": [
                         {"entity": "dim_planes", "property": "nombre_plan", "isMeasure": False},
                         {"entity": "dim_planes", "property": "segmento", "isMeasure": False},
                         {"entity": "dim_planes", "property": "tipo_servicio", "isMeasure": False},
                         {"entity": "_Medidas", "property": "Total Suscriptores", "isMeasure": True},
                         {"entity": "_Medidas", "property": "Total Cargo Fijo", "isMeasure": True},
+                        {"entity": "_Medidas", "property": "Total Consumo Extra", "isMeasure": True},
                         {"entity": "_Medidas", "property": "Facturación Total", "isMeasure": True},
                         {"entity": "_Medidas", "property": "Facturación Neta", "isMeasure": True}
                     ]
@@ -163,28 +237,33 @@ def build_full_report():
         {
             "id": "page_02_auditoria",
             "displayName": "🛡️ Revenue Assurance",
-            "header": ("REVENUE ASSURANCE & AUDITORÍA", "Conciliación Pre-Timbrado, Tasación de Red (CDRs) y Fugas"),
+            "header": ("REVENUE ASSURANCE & AUDITORÍA", "Conciliación Pre-Timbrado, Tasación de Red (CDRs) y Fugas de Ingreso", "AUDIT & FRAUD CONTROL"),
             "visuals": [
-                ("card_tasa_error", "card", 30, 90, 440, 130, {"Values": [{"entity": "_Medidas", "property": "Tasa Error Tasación %", "isMeasure": True}]}),
-                ("card_total_nc", "card", 490, 90, 440, 130, {"Values": [{"entity": "_Medidas", "property": "Total Notas Crédito", "isMeasure": True}]}),
-                ("card_total_cdrs", "card", 950, 90, 440, 130, {"Values": [{"entity": "_Medidas", "property": "Total CDRs Tasados", "isMeasure": True}]}),
-                ("card_total_extra", "card", 1410, 90, 480, 130, {"Values": [{"entity": "_Medidas", "property": "Total Consumo Extra", "isMeasure": True}]}),
-                ("chart_trafico_cdrs", "clusteredColumnChart", 30, 240, 920, 440, {
+                # 4 KPI Cards Superiores
+                ("card_tasa_error", "card", 25, 95, 445, 130, {"Values": [{"entity": "_Medidas", "property": "Tasa Error Tasación %", "isMeasure": True}]}),
+                ("card_total_nc", "card", 485, 95, 445, 130, {"Values": [{"entity": "_Medidas", "property": "Total Notas Crédito", "isMeasure": True}]}),
+                ("card_total_cdrs", "card", 945, 95, 445, 130, {"Values": [{"entity": "_Medidas", "property": "Total CDRs Tasados", "isMeasure": True}]}),
+                ("card_total_extra", "card", 1405, 95, 490, 130, {"Values": [{"entity": "_Medidas", "property": "Total Consumo Extra", "isMeasure": True}]}),
+                # Gráfico Columnas: Tráfico tasado con la medida SUM
+                ("chart_trafico_cdrs", "clusteredColumnChart", 25, 240, 915, 440, {
                     "Category": [{"entity": "fact_consumos_cdr", "property": "tipo_trafico", "isMeasure": False}],
-                    "Y": [{"entity": "fact_consumos_cdr", "property": "costo_tasado", "isMeasure": False}]
+                    "Y": [{"entity": "_Medidas", "property": "Total Costo Tasado CDR", "isMeasure": True}]
                 }),
-                ("chart_incidencias", "donutChart", 970, 240, 920, 440, {
+                # Gráfico Donut: Reclamos agrupados con la medida SUM
+                ("chart_incidencias", "donutChart", 960, 240, 935, 440, {
                     "Category": [{"entity": "fact_ajustes_reclamos", "property": "tipo_incidencia", "isMeasure": False}],
-                    "Y": [{"entity": "fact_ajustes_reclamos", "property": "monto_reconocido", "isMeasure": False}]
+                    "Y": [{"entity": "_Medidas", "property": "Total Monto Ajustado NC", "isMeasure": True}]
                 }),
-                ("tabla_ajustes", "tableEx", 30, 700, 1860, 350, {
+                # Tabla Detallada de Auditoría y Reclamos
+                ("tabla_ajustes", "tableEx", 25, 695, 1870, 355, {
                     "Values": [
                         {"entity": "fact_ajustes_reclamos", "property": "numero_reclamo", "isMeasure": False},
                         {"entity": "fact_ajustes_reclamos", "property": "periodo_facturacion", "isMeasure": False},
                         {"entity": "fact_ajustes_reclamos", "property": "tipo_incidencia", "isMeasure": False},
                         {"entity": "fact_ajustes_reclamos", "property": "monto_reclamado", "isMeasure": False},
                         {"entity": "fact_ajustes_reclamos", "property": "monto_reconocido", "isMeasure": False},
-                        {"entity": "fact_ajustes_reclamos", "property": "estado_reclamo", "isMeasure": False}
+                        {"entity": "fact_ajustes_reclamos", "property": "estado_reclamo", "isMeasure": False},
+                        {"entity": "fact_ajustes_reclamos", "property": "usuario_analista", "isMeasure": False}
                     ]
                 })
             ]
@@ -192,22 +271,27 @@ def build_full_report():
         {
             "id": "page_03_cobranzas",
             "displayName": "💳 Cartera & Cobranzas",
-            "header": ("GESTIÓN DE COBRANZAS & MOROSIDAD", "Recaudación Efectiva, Días de Mora (DSO) y Exposición al Riesgo"),
+            "header": ("GESTIÓN DE COBRANZAS & MOROSIDAD", "Recaudación Efectiva, Días de Mora (DSO) y Exposición al Riesgo", "CREDIT & COLLECTIONS"),
             "visuals": [
-                ("card_monto_recaudado", "card", 30, 90, 580, 130, {"Values": [{"entity": "_Medidas", "property": "Monto Recaudado", "isMeasure": True}]}),
-                ("card_cartera_mora", "card", 640, 90, 580, 130, {"Values": [{"entity": "_Medidas", "property": "Cartera en Mora", "isMeasure": True}]}),
-                ("card_dias_mora", "card", 1250, 90, 640, 130, {"Values": [{"entity": "_Medidas", "property": "Promedio Días Mora", "isMeasure": True}]}),
-                ("chart_mora_region", "clusteredBarChart", 30, 240, 920, 440, {
+                # 3 KPI Cards Superiores
+                ("card_monto_recaudado", "card", 25, 95, 595, 130, {"Values": [{"entity": "_Medidas", "property": "Monto Recaudado", "isMeasure": True}]}),
+                ("card_cartera_mora", "card", 640, 95, 595, 130, {"Values": [{"entity": "_Medidas", "property": "Cartera en Mora", "isMeasure": True}]}),
+                ("card_dias_mora", "card", 1255, 95, 640, 130, {"Values": [{"entity": "_Medidas", "property": "Promedio Días Mora", "isMeasure": True}]}),
+                # Gráfico Barras: Morosidad por Región
+                ("chart_mora_region", "clusteredBarChart", 25, 240, 915, 440, {
                     "Category": [{"entity": "dim_clientes", "property": "region", "isMeasure": False}],
                     "Y": [{"entity": "_Medidas", "property": "Cartera en Mora", "isMeasure": True}]
                 }),
-                ("chart_estado_facturas", "donutChart", 970, 240, 920, 440, {
+                # Gráfico Donut: Estado de Facturación
+                ("chart_estado_facturas", "donutChart", 960, 240, 935, 440, {
                     "Category": [{"entity": "fact_facturas_emitidas", "property": "estado_factura", "isMeasure": False}],
                     "Y": [{"entity": "_Medidas", "property": "Facturación Total", "isMeasure": True}]
                 }),
-                ("tabla_mora_cliente", "tableEx", 30, 700, 1860, 350, {
+                # Tabla de Riesgo por Segmento de Suscriptores
+                ("tabla_mora_cliente", "tableEx", 25, 695, 1870, 355, {
                     "Values": [
                         {"entity": "dim_clientes", "property": "region", "isMeasure": False},
+                        {"entity": "dim_clientes", "property": "segmento_cliente", "isMeasure": False},
                         {"entity": "dim_clientes", "property": "estado_linea", "isMeasure": False},
                         {"entity": "_Medidas", "property": "Total Suscriptores", "isMeasure": True},
                         {"entity": "_Medidas", "property": "Facturación Total", "isMeasure": True},
@@ -225,26 +309,47 @@ def build_full_report():
         visuals_dir = os.path.join(p_folder, "visuals")
         os.makedirs(visuals_dir, exist_ok=True)
 
+        # Configurar fondo del lienzo en gris suave corporativo #F0F2F6
         page_json = {
             "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
             "name": p["id"],
             "displayName": p["displayName"],
             "displayOption": "FitToPage",
             "height": 1080,
-            "width": 1920
+            "width": 1920,
+            "objects": {
+                "background": [
+                    {
+                        "properties": {
+                            "color": {
+                                "solid": {
+                                    "color": "#F0F2F6"
+                                }
+                            },
+                            "transparency": {
+                                "expr": {
+                                    "Literal": {
+                                        "Value": "0D"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
         }
         with open(os.path.join(p_folder, "page.json"), "w", encoding="utf-8") as f:
             json.dump(page_json, f, indent=2, ensure_ascii=False)
 
-        # 1. Crear Header Banner
-        header_title, header_subtitle = p["header"]
-        header_container = generate_header_container("banner_header", header_title, header_subtitle)
+        # 1. Crear Header Banner institucional
+        title, sub, badge = p["header"]
+        header_container = generate_header_container("banner_header", title, sub, badge)
         header_folder = os.path.join(visuals_dir, "banner_header")
         os.makedirs(header_folder, exist_ok=True)
         with open(os.path.join(header_folder, "visual.json"), "w", encoding="utf-8") as f:
             json.dump(header_container, f, indent=2, ensure_ascii=False)
 
-        # 2. Crear visuales
+        # 2. Crear visuales con bordes redondeados y sombras
         for v_id, v_type, x, y, w, h, projections in p["visuals"]:
             v_folder = os.path.join(visuals_dir, v_id)
             os.makedirs(v_folder, exist_ok=True)
@@ -252,7 +357,7 @@ def build_full_report():
             with open(os.path.join(v_folder, "visual.json"), "w", encoding="utf-8") as f:
                 json.dump(v_json, f, indent=2, ensure_ascii=False)
 
-    print("[SUCCESS] Reporte PBIR generado con Headers y 24 visualizaciones en 3 páginas.")
+    print("[SUCCESS] PBIR generado con fondo #F0F2F6, bordes redondeados (10px), sombras dropShadow y medidas corregidas.")
 
 if __name__ == "__main__":
     build_full_report()
