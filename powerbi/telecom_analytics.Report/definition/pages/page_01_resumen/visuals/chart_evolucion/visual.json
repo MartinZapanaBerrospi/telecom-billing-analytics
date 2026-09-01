@@ -3,9 +3,9 @@
   "name": "chart_evolucion",
   "position": {
     "x": 30,
-    "y": 200,
+    "y": 240,
     "width": 950,
-    "height": 470,
+    "height": 440,
     "z": 1000
   },
   "visual": {

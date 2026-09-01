@@ -3,9 +3,9 @@
   "name": "chart_segmentos",
   "position": {
     "x": 1450,
-    "y": 200,
+    "y": 240,
     "width": 440,
-    "height": 470,
+    "height": 440,
     "z": 1000
   },
   "visual": {

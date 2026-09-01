@@ -3,9 +3,9 @@
   "name": "chart_ciclos",
   "position": {
     "x": 1000,
-    "y": 200,
+    "y": 240,
     "width": 430,
-    "height": 470,
+    "height": 440,
     "z": 1000
   },
   "visual": {

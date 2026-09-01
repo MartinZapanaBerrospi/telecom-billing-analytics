@@ -3,9 +3,9 @@
   "name": "chart_estado_facturas",
   "position": {
     "x": 970,
-    "y": 200,
+    "y": 240,
     "width": 920,
-    "height": 470,
+    "height": 440,
     "z": 1000
   },
   "visual": {

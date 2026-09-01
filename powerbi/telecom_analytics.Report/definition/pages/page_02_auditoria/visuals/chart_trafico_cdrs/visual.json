@@ -3,9 +3,9 @@
   "name": "chart_trafico_cdrs",
   "position": {
     "x": 30,
-    "y": 200,
+    "y": 240,
     "width": 920,
-    "height": 470,
+    "height": 440,
     "z": 1000
   },
   "visual": {
