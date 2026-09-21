@@ -91,7 +91,7 @@ table dim_planes
 				let
 				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\dim_planes.csv"),[Delimiter=",", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.None]),
 				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
-				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_plan", Int64.Type}, {"codigo_plan", type text}, {"nombre_plan", type text}, {"segmento", type text}, {"tipo_servicio", type text}, {"cargo_fijo_mensual", Currency.Type}, {"cuota_datos_gb", type number}, {"minutos_voz", type text}, {"tarifa_gb_adicional", Int64.Type}, {"vigente", type text}})
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_plan", Int64.Type}, {"codigo_plan", type text}, {"nombre_plan", type text}, {"segmento", type text}, {"tipo_servicio", type text}, {"cargo_fijo_mensual", Currency.Type}, {"cuota_datos_gb", type number}, {"minutos_voz", type text}, {"tarifa_gb_adicional", Int64.Type}, {"vigente", type text}}, "en-US")
 				in
 				    #"Tipo cambiado"
 

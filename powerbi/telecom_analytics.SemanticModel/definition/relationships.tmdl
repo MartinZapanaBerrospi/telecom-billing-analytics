@@ -37,5 +37,9 @@ relationship rel_calendario_facturas
 	toColumn: dim_calendario.Date
 
 relationship rel_calendario_cdrs
-	fromColumn: fact_consumos_cdr.fecha_hora_evento
+	fromColumn: fact_consumos_cdr.fecha_evento
+	toColumn: dim_calendario.Date
+
+relationship rel_calendario_reclamos
+	fromColumn: fact_ajustes_reclamos.fecha_reclamo
 	toColumn: dim_calendario.Date

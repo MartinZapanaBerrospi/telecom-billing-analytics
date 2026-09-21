@@ -57,9 +57,9 @@ table dim_ciclos_facturacion
 		mode: import
 		source =
 				let
-				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\dim_ciclos_facturacion.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\dim_ciclos_facturacion.csv"),[Delimiter=",", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),
 				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
-				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_ciclo", Int64.Type}, {"codigo_ciclo", type text}, {"dia_corte", Int64.Type}, {"dia_emision", Int64.Type}, {"dia_vencimiento", Int64.Type}, {"descripcion", type text}})
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_ciclo", Int64.Type}, {"codigo_ciclo", type text}, {"dia_corte", Int64.Type}, {"dia_emision", Int64.Type}, {"dia_vencimiento", Int64.Type}, {"descripcion", type text}}, "en-US")
 				in
 				    #"Tipo cambiado"
 

@@ -91,15 +91,24 @@ table fact_consumos_cdr
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	/// Fecha del evento sin hora, para relacionar con dim_calendario
+	column fecha_evento
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 96a1221a-0b72-45f1-820e-1e78508aea8e
+		summarizeBy: none
+		sourceColumn: fecha_evento
+
 	partition fact_consumos_cdr = m
 		mode: import
 		source =
 				let
-				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\fact_consumos_cdr.csv"),[Delimiter=",", Columns=10, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\fact_consumos_cdr.csv"),[Delimiter=",", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.None]),
 				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
-				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_cdr", Int64.Type}, {"id_cliente", Int64.Type}, {"id_plan", Int64.Type}, {"fecha_hora_evento", type datetime}, {"tipo_trafico", type text}, {"volumen_mb", type number}, {"duracion_segundos", Int64.Type}, {"es_adicional", type text}, {"costo_tasado", Currency.Type}, {"periodo_facturacion", type date}})
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_cdr", Int64.Type}, {"id_cliente", Int64.Type}, {"id_plan", Int64.Type}, {"fecha_hora_evento", type datetime}, {"tipo_trafico", type text}, {"volumen_mb", type number}, {"duracion_segundos", Int64.Type}, {"es_adicional", type text}, {"costo_tasado", Currency.Type}, {"periodo_facturacion", type date}}, "en-US"),
+				    #"Fecha del evento" = Table.AddColumn(#"Tipo cambiado", "fecha_evento", each DateTime.Date([fecha_hora_evento]), type date)
 				in
-				    #"Tipo cambiado"
+				    #"Fecha del evento"
 
 	annotation PBI_ResultType = Table
 

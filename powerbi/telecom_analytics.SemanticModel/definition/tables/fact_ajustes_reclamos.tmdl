@@ -106,15 +106,24 @@ table fact_ajustes_reclamos
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Fecha de registro del reclamo sin hora, para relacionar con dim_calendario
+	column fecha_reclamo
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: bc80e55d-12d1-4647-96e3-e1607f8b60fe
+		summarizeBy: none
+		sourceColumn: fecha_reclamo
+
 	partition fact_ajustes_reclamos = m
 		mode: import
 		source =
 				let
-				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\fact_ajustes_reclamos.csv"),[Delimiter=",", Columns=12, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\fact_ajustes_reclamos.csv"),[Delimiter=",", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.None]),
 				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
-				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_ajuste", Int64.Type}, {"numero_reclamo", type text}, {"id_factura", Int64.Type}, {"id_cliente", Int64.Type}, {"periodo_facturacion", type date}, {"fecha_registro", type datetime}, {"tipo_incidencia", type text}, {"monto_reclamado", Currency.Type}, {"monto_reconocido", Currency.Type}, {"estado_reclamo", type text}, {"usuario_analista", type text}, {"observaciones", type text}})
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_ajuste", Int64.Type}, {"numero_reclamo", type text}, {"id_factura", Int64.Type}, {"id_cliente", Int64.Type}, {"periodo_facturacion", type date}, {"fecha_registro", type datetime}, {"tipo_incidencia", type text}, {"monto_reclamado", Currency.Type}, {"monto_reconocido", Currency.Type}, {"estado_reclamo", type text}, {"usuario_analista", type text}, {"observaciones", type text}}, "en-US"),
+				    #"Fecha del reclamo" = Table.AddColumn(#"Tipo cambiado", "fecha_reclamo", each DateTime.Date([fecha_registro]), type date)
 				in
-				    #"Tipo cambiado"
+				    #"Fecha del reclamo"
 
 	annotation PBI_ResultType = Table
 

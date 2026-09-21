@@ -119,7 +119,7 @@ table dim_clientes
 				let
 				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\dim_clientes.csv"),[Delimiter=",", Columns=13, Encoding=65001, QuoteStyle=QuoteStyle.None]),
 				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
-				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_cliente", Int64.Type}, {"nombre_completo", type text}, {"tipo_documento", type text}, {"numero_documento", Int64.Type}, {"segmento_cliente", type text}, {"region", type text}, {"correo_electronico", type text}, {"telefono_contacto", type text}, {"id_plan_actual", Int64.Type}, {"id_ciclo", Int64.Type}, {"score_crediticio", Int64.Type}, {"fecha_alta", type date}, {"estado_linea", type text}})
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_cliente", Int64.Type}, {"nombre_completo", type text}, {"tipo_documento", type text}, {"numero_documento", Int64.Type}, {"segmento_cliente", type text}, {"region", type text}, {"correo_electronico", type text}, {"telefono_contacto", type text}, {"id_plan_actual", Int64.Type}, {"id_ciclo", Int64.Type}, {"score_crediticio", Int64.Type}, {"fecha_alta", type date}, {"estado_linea", type text}}, "en-US")
 				in
 				    #"Tipo cambiado"
 

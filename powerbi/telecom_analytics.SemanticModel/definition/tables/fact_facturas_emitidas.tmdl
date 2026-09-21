@@ -191,9 +191,9 @@ table fact_facturas_emitidas
 		mode: import
 		source =
 				let
-				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\fact_facturas_emitidas.csv"),[Delimiter=",", Columns=20, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\fact_facturas_emitidas.csv"),[Delimiter=",", Columns=20, Encoding=65001, QuoteStyle=QuoteStyle.None]),
 				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
-				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_factura", Int64.Type}, {"numero_recibo", type text}, {"id_cliente", Int64.Type}, {"id_plan", Int64.Type}, {"id_ciclo", Int64.Type}, {"periodo_facturacion", type date}, {"fecha_emision", type date}, {"fecha_vencimiento", type date}, {"monto_cargo_fijo", Currency.Type}, {"monto_consumo_extra", Currency.Type}, {"monto_descuentos", Currency.Type}, {"monto_ajustes", Currency.Type}, {"subtotal", Currency.Type}, {"monto_igv", Currency.Type}, {"monto_total", Currency.Type}, {"monto_neto_facturado", Currency.Type}, {"estado_factura", type text}, {"fecha_pago", type date}, {"dias_mora", Int64.Type}, {"es_anomalia_conciliacion", Int64.Type}})
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_factura", Int64.Type}, {"numero_recibo", type text}, {"id_cliente", Int64.Type}, {"id_plan", Int64.Type}, {"id_ciclo", Int64.Type}, {"periodo_facturacion", type date}, {"fecha_emision", type date}, {"fecha_vencimiento", type date}, {"monto_cargo_fijo", Currency.Type}, {"monto_consumo_extra", Currency.Type}, {"monto_descuentos", Currency.Type}, {"monto_ajustes", Currency.Type}, {"subtotal", Currency.Type}, {"monto_igv", Currency.Type}, {"monto_total", Currency.Type}, {"monto_neto_facturado", Currency.Type}, {"estado_factura", type text}, {"fecha_pago", type date}, {"dias_mora", Int64.Type}, {"es_anomalia_conciliacion", Int64.Type}}, "en-US")
 				in
 				    #"Tipo cambiado"
 
