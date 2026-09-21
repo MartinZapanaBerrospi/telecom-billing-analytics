@@ -35,11 +35,6 @@ table fact_consumos_cdr
 		summarizeBy: none
 		sourceColumn: fecha_hora_evento
 
-		variation Variación
-			isDefault
-			relationship: 4f8fdc54-915b-4bc2-a333-501e47b86185
-			defaultHierarchy: LocalDateTable_40639789-8ef6-4f04-8f73-8b6debe0e5c9.'Jerarquía de fechas'
-
 		annotation SummarizationSetBy = Automatic
 
 	column tipo_trafico
@@ -51,8 +46,8 @@ table fact_consumos_cdr
 		annotation SummarizationSetBy = Automatic
 
 	column volumen_mb
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: #,##0.00
 		lineageTag: 1cba7b36-ae25-4219-adc5-b1b62065a8ed
 		summarizeBy: sum
 		sourceColumn: volumen_mb
@@ -77,8 +72,8 @@ table fact_consumos_cdr
 		annotation SummarizationSetBy = Automatic
 
 	column costo_tasado
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: "S/ "#,##0.00
 		lineageTag: 77c723c4-46c3-4883-9f1d-550bffc21292
 		summarizeBy: sum
 		sourceColumn: costo_tasado
@@ -92,11 +87,6 @@ table fact_consumos_cdr
 		summarizeBy: none
 		sourceColumn: periodo_facturacion
 
-		variation Variación
-			isDefault
-			relationship: fdc49e21-d8fb-4ef3-8f7f-be669364e856
-			defaultHierarchy: LocalDateTable_89f02e6b-e4db-4701-b673-8e4db2840d45.'Jerarquía de fechas'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -107,7 +97,7 @@ table fact_consumos_cdr
 				let
 				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\fact_consumos_cdr.csv"),[Delimiter=",", Columns=10, Encoding=1252, QuoteStyle=QuoteStyle.None]),
 				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
-				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_cdr", Int64.Type}, {"id_cliente", Int64.Type}, {"id_plan", Int64.Type}, {"fecha_hora_evento", type datetime}, {"tipo_trafico", type text}, {"volumen_mb", Int64.Type}, {"duracion_segundos", Int64.Type}, {"es_adicional", type text}, {"costo_tasado", Int64.Type}, {"periodo_facturacion", type date}})
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_cdr", Int64.Type}, {"id_cliente", Int64.Type}, {"id_plan", Int64.Type}, {"fecha_hora_evento", type datetime}, {"tipo_trafico", type text}, {"volumen_mb", type number}, {"duracion_segundos", Int64.Type}, {"es_adicional", type text}, {"costo_tasado", Currency.Type}, {"periodo_facturacion", type date}})
 				in
 				    #"Tipo cambiado"
 

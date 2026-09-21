@@ -52,11 +52,6 @@ table fact_facturas_emitidas
 		summarizeBy: none
 		sourceColumn: periodo_facturacion
 
-		variation Variación
-			isDefault
-			relationship: 23ffabb1-ce04-4d84-9dca-48870448f588
-			defaultHierarchy: LocalDateTable_ba7943f7-d09f-45a9-b640-33d6165ec87e.'Jerarquía de fechas'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -67,11 +62,6 @@ table fact_facturas_emitidas
 		lineageTag: d644f053-7c7d-40da-af4b-573d3be5ceb4
 		summarizeBy: none
 		sourceColumn: fecha_emision
-
-		variation Variación
-			isDefault
-			relationship: 93cd2517-b8a1-4077-983e-cf01d4492827
-			defaultHierarchy: LocalDateTable_ad40238f-9922-456d-b5d1-34462d1fba37.'Jerarquía de fechas'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -84,18 +74,13 @@ table fact_facturas_emitidas
 		summarizeBy: none
 		sourceColumn: fecha_vencimiento
 
-		variation Variación
-			isDefault
-			relationship: 7f041dc6-206a-4bd4-a06d-a8fb94439e0c
-			defaultHierarchy: LocalDateTable_9be7ba07-0457-4411-8b63-ee8d688cc912.'Jerarquía de fechas'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
 
 	column monto_cargo_fijo
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: "S/ "#,##0.00
 		lineageTag: e77ecb87-0afb-422f-92e5-8b0d6363bd23
 		summarizeBy: sum
 		sourceColumn: monto_cargo_fijo
@@ -103,8 +88,8 @@ table fact_facturas_emitidas
 		annotation SummarizationSetBy = Automatic
 
 	column monto_consumo_extra
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: "S/ "#,##0.00
 		lineageTag: b9376afe-36ef-4c69-9f6f-8fd0ed97f556
 		summarizeBy: sum
 		sourceColumn: monto_consumo_extra
@@ -112,8 +97,8 @@ table fact_facturas_emitidas
 		annotation SummarizationSetBy = Automatic
 
 	column monto_descuentos
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: "S/ "#,##0.00
 		lineageTag: 0e517495-a31e-4846-b546-54191d8f4a59
 		summarizeBy: sum
 		sourceColumn: monto_descuentos
@@ -121,8 +106,8 @@ table fact_facturas_emitidas
 		annotation SummarizationSetBy = Automatic
 
 	column monto_ajustes
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: "S/ "#,##0.00
 		lineageTag: 994b85b4-f870-4aab-886c-302f3ed8e912
 		summarizeBy: sum
 		sourceColumn: monto_ajustes
@@ -130,8 +115,8 @@ table fact_facturas_emitidas
 		annotation SummarizationSetBy = Automatic
 
 	column subtotal
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: "S/ "#,##0.00
 		lineageTag: dd05d117-7c23-4546-9f50-0e30775ce886
 		summarizeBy: sum
 		sourceColumn: subtotal
@@ -139,8 +124,8 @@ table fact_facturas_emitidas
 		annotation SummarizationSetBy = Automatic
 
 	column monto_igv
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: "S/ "#,##0.00
 		lineageTag: b17cce83-ed9b-4d33-aa3e-d75a4c3c45f9
 		summarizeBy: sum
 		sourceColumn: monto_igv
@@ -148,8 +133,8 @@ table fact_facturas_emitidas
 		annotation SummarizationSetBy = Automatic
 
 	column monto_total
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: "S/ "#,##0.00
 		lineageTag: 5aff52b5-2a44-44ac-be21-0040963747a0
 		summarizeBy: sum
 		sourceColumn: monto_total
@@ -157,8 +142,8 @@ table fact_facturas_emitidas
 		annotation SummarizationSetBy = Automatic
 
 	column monto_neto_facturado
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: "S/ "#,##0.00
 		lineageTag: c8b8af0a-1451-43d6-bae8-a8cf9aa762fa
 		summarizeBy: sum
 		sourceColumn: monto_neto_facturado
@@ -179,11 +164,6 @@ table fact_facturas_emitidas
 		lineageTag: ba897248-ae34-4f18-9c89-dea16c46004a
 		summarizeBy: none
 		sourceColumn: fecha_pago
-
-		variation Variación
-			isDefault
-			relationship: 298e1f81-0924-4bcd-8ae3-060468a1c937
-			defaultHierarchy: LocalDateTable_a041e53d-32f5-4aca-a304-22b27ea43df1.'Jerarquía de fechas'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -213,7 +193,7 @@ table fact_facturas_emitidas
 				let
 				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\fact_facturas_emitidas.csv"),[Delimiter=",", Columns=20, Encoding=1252, QuoteStyle=QuoteStyle.None]),
 				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
-				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_factura", Int64.Type}, {"numero_recibo", type text}, {"id_cliente", Int64.Type}, {"id_plan", Int64.Type}, {"id_ciclo", Int64.Type}, {"periodo_facturacion", type date}, {"fecha_emision", type date}, {"fecha_vencimiento", type date}, {"monto_cargo_fijo", Int64.Type}, {"monto_consumo_extra", Int64.Type}, {"monto_descuentos", Int64.Type}, {"monto_ajustes", Int64.Type}, {"subtotal", Int64.Type}, {"monto_igv", Int64.Type}, {"monto_total", Int64.Type}, {"monto_neto_facturado", Int64.Type}, {"estado_factura", type text}, {"fecha_pago", type date}, {"dias_mora", Int64.Type}, {"es_anomalia_conciliacion", Int64.Type}})
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_factura", Int64.Type}, {"numero_recibo", type text}, {"id_cliente", Int64.Type}, {"id_plan", Int64.Type}, {"id_ciclo", Int64.Type}, {"periodo_facturacion", type date}, {"fecha_emision", type date}, {"fecha_vencimiento", type date}, {"monto_cargo_fijo", Currency.Type}, {"monto_consumo_extra", Currency.Type}, {"monto_descuentos", Currency.Type}, {"monto_ajustes", Currency.Type}, {"subtotal", Currency.Type}, {"monto_igv", Currency.Type}, {"monto_total", Currency.Type}, {"monto_neto_facturado", Currency.Type}, {"estado_factura", type text}, {"fecha_pago", type date}, {"dias_mora", Int64.Type}, {"es_anomalia_conciliacion", Int64.Type}})
 				in
 				    #"Tipo cambiado"
 

@@ -6,7 +6,7 @@ Este directorio contiene los recursos, definiciones del modelo semántico y el t
 
 ## 🎨 1. Tema Visual Corporativo (*Telecom Enterprise Theme*)
 
-El archivo [TelecomEnterpriseTheme.json](file:///c:/Users/marzabe/GitHub/telecom-billing-analytics/powerbi/TelecomEnterpriseTheme.json) estandariza la identidad visual de todos los tableros del proyecto:
+El archivo [TelecomEnterpriseTheme.json](TelecomEnterpriseTheme.json) estandariza la identidad visual de todos los tableros del proyecto:
 
 * **Paleta de Colores Oficial:**
   - 🔵 **Navy Telco (`#1B365D`):** Color institucional principal para barras y títulos.

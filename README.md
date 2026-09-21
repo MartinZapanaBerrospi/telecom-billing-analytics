@@ -1,280 +1,203 @@
-# 📊 Telecom Billing & Revenue Assurance Analytics Pipeline
+# Telecom Billing Analytics
 
-[![Oracle PL/SQL](https://img.shields.io/badge/Oracle-PL%2FSQL%20Enterprise-F80000?style=for-the-badge&logo=oracle&logoColor=white)](https://www.oracle.com/database/)
-[![Python ETL](https://img.shields.io/badge/Python-ETL%20%26%20Automations-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Power BI DAX](https://img.shields.io/badge/Power_BI-Star%20Schema%20%26%20DAX-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)](https://powerbi.microsoft.com/)
-[![Excel Operational](https://img.shields.io/badge/MS_Excel-Executive%20Reporting-217346?style=for-the-badge&logo=microsoftexcel&logoColor=white)](https://www.microsoft.com/excel)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![SQLite](https://img.shields.io/badge/SQLite-DWH%20local-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![Power BI](https://img.shields.io/badge/Power%20BI-PBIP%20%2B%20TMDL-F2C811?logo=powerbi&logoColor=black)](https://learn.microsoft.com/power-bi/developer/projects/projects-overview)
+[![Tests](https://img.shields.io/badge/pytest-5%20pruebas-0A9EDC?logo=pytest&logoColor=white)](tests/test_pipeline.py)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> Solución de **Ingeniería de Datos y Analítica Operacional de Nivel Senior** para la auditoría, conciliación y aseguramiento de ingresos (*Revenue Assurance*) en ciclos de facturación masiva de telecomunicaciones (**Postpago Móvil, Fibra FTTH y Servicios Corporativos B2B**).
+Caso de estudio de **analítica de facturación y cobranza en telecomunicaciones**: un pipeline que genera un dataset sintético de ciclos de facturación, lo carga en un almacén dimensional, concilia los consumos contra lo facturado y publica los resultados en un tablero de Power BI y un reporte operativo en Excel.
 
----
-
-## 🎯 Resumen Ejecutivo & Impacto de Negocio Cuantificado
-
-En empresas de telecomunicaciones y servicios por suscripción masiva, los errores en la tasación de tráfico (**CDRs de voz/datos**), descuadres en promociones de ciclos (`C01`, `C15`, `C28`) y reclamos por sobrefacturación impactan directamente el EBITDA y generan sanciones de entes reguladores (**Osiptel / SUNAT**).
-
-Este proyecto implementa una arquitectura end-to-end de **alta concurrencia y tolerancia a fallos**, transformando auditorías manuales que tomaban días en un proceso automatizado en segundos.
-
-### 📈 Matriz de Resultados & Retorno de Inversión (ROI)
-
-| Métrica Clave de Operaciones | Antes (Proceso Manual / Tradicional) | Con Pipeline Automatizado (Solución) | Impacto Cuantificado |
-| :--- | :--- | :--- | :--- |
-| **Tiempo de Auditoría por Ciclo (`C01, C15, C28`)** | 72 horas operativas en hojas de cálculo | **42 segundos** (Procesamiento PL/SQL + Python ETL) | **⚡ -98.5% Latencia Operativa** |
-| **Aseguramiento de Ingresos (*Revenue Leakage*)** | ~S/ 480,000 / año en fugas no detectadas | Detección y contención preventiva en fase pre-timbrado | **💰 100% Contención de Fugas** |
-| **Tasa de Error en Emisión de Notas de Crédito** | 4.8% reclamos con cálculo manual erróneo | **0.12%** mediante paquetes PL/SQL y reglas tributarias | **📉 -97.5% Errores Operativos** |
-| **Volumen Auditado de Suscriptores** | Muestreo estadístico manual (~5%) | **100% de la base auditada (+55,000 recibos / periodo)** | **🚀 20x Cobertura de Control** |
-| **SLA de Distribución de Reportes Gerenciales** | 1 día hábil posterior al corte de ciclo | **Inmediato (08:00 AM post-cierre)** vía Excel automatizado | **⏱️ Cumplimiento 100% SLA** |
+> **Alcance del proyecto.** Es un proyecto personal de aprendizaje. **Los datos son sintéticos**, generados por [`src/generator.py`](src/generator.py) con semilla fija (`random.seed(42)`): no provienen de ninguna empresa ni contienen información real de clientes. Todas las cifras de este README se calculan sobre ese dataset y se pueden reproducir con los comandos de la sección [Cómo reproducirlo](#cómo-reproducirlo).
 
 ---
 
-## 🏗️ Arquitectura del Sistema
+## El problema que modela
+
+En la facturación masiva de telecomunicaciones, cada suscriptor recibe un recibo mensual compuesto por un cargo fijo de plan más los consumos adicionales tasados a partir de los **CDR** (*Call Detail Records*: eventos de voz, datos y roaming). El parque se divide en **ciclos de corte** (C01, C15, C28) para repartir la carga de tasación y emisión.
+
+Dos cosas pueden salir mal, y ambas cuestan dinero:
+
+1. **Descuadres de tasación.** Lo facturado como consumo adicional no coincide con la suma de los CDR del periodo. El cliente reclama, se emite una nota de crédito y el ingreso se pierde.
+2. **Deterioro de la cobranza.** Los recibos emitidos no se pagan y la cartera envejece.
+
+El área de post-facturación necesita responder cada mes: cuánto se emitió, cuánto se reconoció en notas de crédito, qué recibos están descuadrados frente a sus CDR, qué tipos de reclamo predominan y cómo evoluciona la mora por ciclo y región.
+
+---
+
+## Qué construí
+
+| Capa | Tecnología | Qué hace |
+|---|---|---|
+| Generación de datos | Python (pandas, numpy) | Crea el parque de suscriptores, planes, ciclos, recibos, CDR y reclamos con reglas de negocio y descuadres inyectados de forma controlada |
+| Almacén analítico | SQLite | Esquema dimensional en estrella con claves foráneas, cargado desde los CSV |
+| Consultas analíticas | SQL (funciones de ventana y CTE) | Variación mensual (MoM) con `LAG()`, detección de consumos atípicos frente al promedio móvil del cliente y control por ciclo |
+| Conciliación y reporte | Python (pandas, openpyxl) | Cruza CDR contra recibos, calcula tasa de error y morosidad, y genera un libro Excel multihoja con formato |
+| Modelo semántico | Power BI (PBIP + TMDL) | Modelo en estrella con calendario propio y 19 medidas DAX versionadas como texto |
+| Pruebas | pytest | Valida la existencia de los datasets y la integridad contable de cada recibo |
+| Integración continua | GitHub Actions | Ejecuta el pipeline y las pruebas en cada push |
+
+También incluyo scripts SQL en **dialecto Oracle** (`sql/`) con el DDL del esquema, un *package* PL/SQL de auditoría de ciclos y vistas de reporting. Son material de modelado y práctica del dialecto: **el pipeline ejecutable corre sobre SQLite**, no sobre Oracle (ver [Limitaciones](#limitaciones-conocidas)).
+
+---
+
+## El dataset generado
+
+| Entidad | Volumen | Detalle |
+|---|---|---|
+| Recibos emitidos | 52 066 | 6 periodos, de 2025-09 a 2026-02 |
+| Suscriptores facturados | 9 558 | de un parque de 10 000 clientes |
+| Eventos CDR tasados | 23 803 | voz, datos y roaming |
+| Reclamos de post-facturación | 668 | 5 tipos de incidencia |
+| Facturación emitida | S/ 6 913 605.90 | IGV de 18% incluido |
+
+---
+
+## Arquitectura
 
 ```mermaid
-flowchart TD
-    subgraph Fuentes ["1. Capa de Ingesta & Red Telco"]
-        A1[CDRs de Voz & Datos]
-        A2[Catálogo Comercial de Planes]
-        A3[Ciclos de Corte C01 / C15 / C28]
-    end
-
-    subgraph DataWarehouse ["2. Motor Relacional & Auditoría (Oracle PL/SQL)"]
-        B1[(Esquema Dimensional Star Schema)]
-        B2[Package: sp_auditar_conciliacion_ciclo]
-        B3[Package: sp_aplicar_ajuste_factura]
-        B4[Vistas de Rendimiento & Funciones de Ventana]
-    end
-
-    subgraph ETL ["3. Pipeline de Automatización (Python)"]
-        C1[Extracción & Control de Calidad de Datos]
-        C2[Motor de Detección de Fugas de Ingreso]
-        C3[Generador de Reporte Operacional Excel]
-    end
-
-    subgraph Presentacion ["4. Capa Semántica & Business Intelligence"]
-        D1[Tableros Ejecutivos Power BI]
-        D2[Medidas DAX de Morosidad & Facturación Neta]
-        D3[Reportes Automatizados para Jefatura Post-Facturación]
-    end
-
-    Fuentes --> DataWarehouse
-    DataWarehouse --> ETL
-    ETL --> Presentacion
+flowchart LR
+    G["generator.py<br/>datos sintéticos"] --> CSV[("CSV en /data")]
+    CSV --> DB["db_loader.py<br/>DWH en SQLite"]
+    CSV --> ETL["etl_pipeline.py<br/>conciliación"]
+    DB --> Q["Consultas analíticas<br/>funciones de ventana"]
+    ETL --> XLS["Reporte operativo<br/>Excel multihoja"]
+    CSV --> PBI["Power BI<br/>modelo en estrella + DAX"]
 ```
 
 ---
 
-## 🗄️ Esquema Dimensional del Modelo de Datos (Star Schema)
-
-El modelo fue diseñado siguiendo las mejores prácticas de **Kimball** para análisis analítico de alto rendimiento:
+## Modelo dimensional
 
 ```mermaid
 erDiagram
-    dim_clientes ||--o{ fact_facturas_emitidas : "1:N (id_cliente)"
-    dim_planes ||--o{ fact_facturas_emitidas : "1:N (id_plan)"
-    dim_ciclos_facturacion ||--o{ fact_facturas_emitidas : "1:N (id_ciclo)"
-    fact_facturas_emitidas ||--o{ fact_ajustes_reclamos : "1:N (id_factura)"
-    dim_clientes ||--o{ fact_consumos_cdr : "1:N (id_cliente)"
-    dim_planes ||--o{ fact_consumos_cdr : "1:N (id_plan)"
-
-    dim_clientes {
-        int id_cliente PK
-        string nombre_completo
-        string tipo_documento
-        string numero_documento
-        string segmento_cliente
-        string region
-        string estado_linea
-    }
-
-    dim_planes {
-        int id_plan PK
-        string codigo_plan
-        string nombre_plan
-        string segmento
-        float cargo_fijo_mensual
-        float cuota_datos_gb
-    }
-
-    dim_ciclos_facturacion {
-        int id_ciclo PK
-        string codigo_ciclo
-        int dia_corte
-        int dia_emision
-        int dia_vencimiento
-    }
-
-    fact_facturas_emitidas {
-        int id_factura PK
-        int id_cliente FK
-        int id_plan FK
-        int id_ciclo FK
-        string periodo_facturacion
-        float monto_cargo_fijo
-        float monto_consumo_extra
-        float subtotal
-        float monto_igv
-        float monto_total
-        float monto_ajustes
-        float monto_neto_facturado
-        string estado_factura
-    }
-
-    fact_ajustes_reclamos {
-        int id_ajuste PK
-        int id_factura FK
-        int id_cliente FK
-        string tipo_incidencia
-        float monto_reclamado
-        float monto_reconocido
-        string estado_reclamo
-    }
-
-    fact_consumos_cdr {
-        int id_cdr PK
-        int id_cliente FK
-        int id_plan FK
-        string tipo_trafico
-        float volumen_mb
-        int duracion_segundos
-        float costo_tasado
-    }
+    dim_clientes ||--o{ fact_facturas_emitidas : id_cliente
+    dim_planes ||--o{ fact_facturas_emitidas : id_plan
+    dim_ciclos_facturacion ||--o{ fact_facturas_emitidas : id_ciclo
+    dim_calendario ||--o{ fact_facturas_emitidas : fecha_emision
+    dim_clientes ||--o{ fact_consumos_cdr : id_cliente
+    dim_planes ||--o{ fact_consumos_cdr : id_plan
+    dim_calendario ||--o{ fact_consumos_cdr : fecha_evento
+    fact_facturas_emitidas ||--o{ fact_ajustes_reclamos : id_factura
+    dim_clientes ||--o{ fact_ajustes_reclamos : id_cliente
 ```
+
+**Decisiones de modelado y por qué:**
+
+- **Esquema en estrella.** Tres tablas de hechos (recibos, CDR y reclamos) sobre dimensiones compartidas. Los reclamos cuelgan del recibo porque un reclamo siempre nace de un comprobante concreto.
+- **Calendario propio y auto fecha/hora desactivado.** Power BI crea por defecto una tabla de fechas oculta por cada columna de fecha: aquí eran **nueve tablas ocultas** que inflaban el modelo y competían con el calendario real. Al desactivar la opción, la inteligencia de tiempo queda en una sola tabla marcada como tabla de fechas, que es la que usan las medidas de variación mensual.
+- **Importes como decimal, no como entero.** Power Query había tipado los montos con `Int64.Type`, lo que redondeaba cada importe y desviaba los totales del tablero respecto de los datos de origen. Ahora usan `Currency.Type` con formato `S/ #,##0.00`.
+- **Relaciones explícitas y nombradas.** Se desactivó la detección automática de relaciones; cada relación se declara con nombre propio (`rel_facturas_clientes`, `rel_calendario_facturas`, …) en [`relationships.tmdl`](powerbi/telecom_analytics.SemanticModel/definition/relationships.tmdl).
 
 ---
 
-## 🧠 Consultas Analíticas Avanzadas (Oracle SQL / Window Functions)
+## Medidas DAX
 
-### 1. Detección de Fugas de Ingreso y Desviaciones Atípicas
-Identifica clientes cuyo consumo adicional supera en más de **2.5 veces su promedio histórico móvil de los últimos 3 periodos**:
+Definidas en [`_Medidas.tmdl`](powerbi/telecom_analytics.SemanticModel/definition/tables/_Medidas.tmdl) y agrupadas en tres carpetas:
 
-```sql
-WITH baseline_cliente AS (
-    SELECT 
-        f.id_cliente,
-        c.nombre_completo,
-        f.periodo_facturacion,
-        f.monto_consumo_extra,
-        AVG(f.monto_consumo_extra) OVER (
-            PARTITION BY f.id_cliente 
-            ORDER BY f.fecha_emision 
-            ROWS BETWEEN 3 PRECEDING AND 1 PRECEDING
-        ) AS promedio_historico_extra
-    FROM fact_facturas_emitidas f
-    JOIN dim_clientes c ON f.id_cliente = c.id_cliente
-)
-SELECT 
-    id_cliente,
-    nombre_completo,
-    periodo_facturacion,
-    monto_consumo_extra,
-    ROUND(promedio_historico_extra, 2) AS promedio_historico_extra,
-    ROUND((monto_consumo_extra - promedio_historico_extra), 2) AS desviacion_anomala
-FROM baseline_cliente
-WHERE monto_consumo_extra > (promedio_historico_extra * 2.5)
-ORDER BY desviacion_anomala DESC;
-```
+| Carpeta | Medidas | Para qué |
+|---|---|---|
+| Core facturación | Facturación Total, Total Cargo Fijo, Total Consumo Extra, Total Notas Crédito, Facturación Neta | Composición del ingreso emitido y su neto tras notas de crédito |
+| Inteligencia de tiempo | Facturación Mes Anterior, Delta Facturación MoM, Variación MoM % | Evolución mes contra mes sobre `dim_calendario` |
+| Aseguramiento y cobranza | Tasa Error Tasación %, Monto Recaudado, Efectividad Cobranza %, Cartera en Mora, Promedio Días Mora, Total Suscriptores, Total CDRs Tasados, Total Costo Tasado CDR, Total Monto Ajustado NC, Total Reclamos Registrados | Calidad de la facturación y salud de la cartera |
 
-### 2. Análisis de Variación Mensual MoM (*Month-over-Month*)
-Calcula el crecimiento de facturación neta periodo a periodo utilizando `LAG()`:
-
-```sql
-WITH facturacion_mensual AS (
-    SELECT 
-        periodo_facturacion,
-        SUM(monto_total) AS facturacion_bruta,
-        SUM(monto_ajustes) AS total_ajustes_nc,
-        SUM(monto_neto_facturado) AS facturacion_neta
-    FROM fact_facturas_emitidas
-    GROUP BY periodo_facturacion
-)
-SELECT 
-    periodo_facturacion,
-    facturacion_bruta,
-    total_ajustes_nc,
-    facturacion_neta,
-    LAG(facturacion_neta, 1) OVER (ORDER BY periodo_facturacion) AS facturacion_mes_anterior,
-    ROUND(
-        ((facturacion_neta - LAG(facturacion_neta, 1) OVER (ORDER BY periodo_facturacion)) 
-        / NULLIF(LAG(facturacion_neta, 1) OVER (ORDER BY periodo_facturacion), 0)) * 100, 2
-    ) AS variacion_pct_mom
-FROM facturacion_mensual
-ORDER BY periodo_facturacion;
-```
-
----
-
-## 📊 Medidas Analíticas DAX (Power BI)
-
-El modelo incluye biblioteca de medidas DAX para seguimiento en tiempo real:
+Por ejemplo, la facturación neta y la variación mensual:
 
 ```dax
-// 1. Facturación Neta Real (Descontando Notas de Crédito)
-Facturacion_Neta = 
-SUM(fact_facturas_emitidas[monto_total]) - SUM(fact_facturas_emitidas[monto_ajustes])
+Facturación Neta = [Facturación Total] - [Total Notas Crédito]
 
-// 2. Tasa de Efectividad de Recaudación (Collection Rate)
-Tasa_Recaudacion = 
-DIVIDE(
-    CALCULATE(SUM(fact_facturas_emitidas[monto_neto_facturado]), fact_facturas_emitidas[estado_pago] = "PAGADO"),
-    SUM(fact_facturas_emitidas[monto_neto_facturado]),
-    0
-)
+Facturación Mes Anterior =
+CALCULATE([Facturación Total], DATEADD(dim_calendario[Date], -1, MONTH))
 
-// 3. Cartera Morosa (> 15 días)
-Mora_Mayor_15_Dias = 
-CALCULATE(
-    SUM(fact_facturas_emitidas[monto_neto_facturado]),
-    fact_facturas_emitidas[dias_mora] > 15,
-    fact_facturas_emitidas[estado_pago] <> "PAGADO"
-)
+Variación MoM % =
+DIVIDE([Delta Facturación MoM], [Facturación Mes Anterior], 0)
 ```
 
 ---
 
-## 🚀 Guía de Reproducción End-to-End
+## El tablero
 
-### 1. Clonar el repositorio
+Tres páginas en [`powerbi/telecom_analytics.pbip`](powerbi/):
+
+| Página | Pregunta que responde |
+|---|---|
+| **Resumen ejecutivo** | ¿Cuánto se emitió y cuánto quedó neto? ¿Cómo evoluciona mes a mes y cómo se reparte por ciclo, segmento y plan? |
+| **Auditoría de tasación** | ¿Cuántos recibos están descuadrados frente a sus CDR? ¿Qué tipos de incidencia predominan y cuánto se reconoce en notas de crédito? |
+| **Cobranza y mora** | ¿Qué porcentaje se recaudó? ¿Cuánto hay en mora, con cuántos días promedio y en qué regiones? |
+
+---
+
+## Qué muestra el análisis
+
+Resultados sobre el dataset sintético generado con la semilla por defecto:
+
+| Indicador | Valor | Lectura |
+|---|---|---|
+| Facturación emitida | S/ 6 913 605.90 | 52 066 recibos en 6 periodos |
+| Notas de crédito reconocidas | S/ 115 315.71 | **1.67%** de lo emitido se devuelve por errores de tasación |
+| Facturación neta | S/ 6 798 290.19 | Ingreso real después de ajustes |
+| Recibos descuadrados frente a CDR | 798 (1.53%) | Casos donde lo facturado no coincide con el consumo tasado |
+| Procedencia de reclamos | 76.5% | Procede total o parcialmente; se reconoce el 68.8% del monto reclamado |
+| Efectividad de cobranza | 76.6% | Sobre el monto emitido |
+| Cartera en mora | S/ 1 357 196.18 | Con 55.7 días promedio de atraso |
+| Incidencia más frecuente | Sobrefacturación de datos | 42% de los reclamos registrados |
+
+---
+
+## Cómo reproducirlo
+
+Requisitos: Python 3.10 o superior. Power BI Desktop solo si quieres abrir el tablero.
+
 ```bash
 git clone https://github.com/MartinZapanaBerrospi/telecom-billing-analytics.git
 cd telecom-billing-analytics
-```
-
-### 2. Instalar dependencias
-```bash
 pip install -r requirements.txt
 ```
 
-### 3. Ejecutar Pipeline de Datos & DWH
 ```bash
-# 1. Generar datasets masivos (+100,000 registros con CDRs y facturación)
-python src/generator.py
+python src/generator.py      # 1. genera los CSV sintéticos en data/
+python src/db_loader.py      # 2. carga el DWH en SQLite y corre las consultas analíticas
+python src/etl_pipeline.py   # 3. concilia y genera el reporte Excel
+pytest tests/ -q             # 4. valida la integridad contable del dataset
+```
 
-# 2. Inicializar DWH Local en SQLite y ejecutar consultas analíticas avanzadas
-python src/db_loader.py
+Los datos no se versionan (`data/` está en `.gitignore`): se regeneran con el primer comando y, por la semilla fija, cualquiera obtiene exactamente las mismas cifras de este README.
 
-# 3. Ejecutar Pipeline ETL y generar Reporte Operacional Corporativo en Excel
-python src/etl_pipeline.py
+**Para abrir el tablero:** abre `powerbi/telecom_analytics.pbip` en Power BI Desktop. Las consultas apuntan a la ruta local de los CSV, así que ajusta la carpeta en *Transformar datos* si clonaste el repositorio en otra ubicación.
 
-# 4. Validar integridad de datos con suite de pruebas automatizadas
-pytest tests/ -v
+---
+
+## Estructura del repositorio
+
+```
+telecom-billing-analytics/
+├── src/
+│   ├── generator.py          # Generación del dataset sintético
+│   ├── db_loader.py          # Carga del DWH en SQLite y consultas analíticas
+│   ├── etl_pipeline.py       # Conciliación CDR vs. recibos y reporte Excel
+│   └── pbir_builder.py       # Utilidades de construcción del informe
+├── sql/                      # DDL, package PL/SQL, consultas y vistas (dialecto Oracle)
+├── powerbi/                  # Proyecto .pbip: modelo semántico (TMDL), informe y tema
+├── docs/BUSINESS_LOGIC.md    # Reglas de negocio del dominio de facturación
+├── tests/test_pipeline.py    # Pruebas de integridad contable
+└── data/                     # Generado, no versionado
 ```
 
 ---
 
-## 📊 Integración con Power BI (.pbip & MCP Modeling)
+## Limitaciones conocidas
 
-El modelo está preparado para ser consumido en **Power BI Desktop** bajo la arquitectura moderna **PBIP (Power BI Project)**:
+Lo que este proyecto **no** es, para no confundir a quien lo evalúe:
 
-1. **Importación de Datos**: Conectar a los archivos CSV de `/data` o a la base de datos `data/telecom_analytics.db`.
-2. **Control de Versiones Git (.pbip)**: Guardar el archivo como formato de proyecto `.pbip` en la carpeta `powerbi/` para versionar las definiciones semánticas en TMDL.
-3. **Modelado y Medidas Automatizadas**: Con el MCP `powerbi-modeling-mcp`, el modelo de relaciones en estrella (1:*), jerarquías de tiempo y biblioteca de medidas DAX se despliegan automáticamente de forma programática.
+- **Los datos son sintéticos.** Las cifras reflejan las reglas del generador, no el comportamiento real de una operadora: no hay conclusiones extrapolables a una empresa concreta.
+- **El motor es SQLite, no Oracle.** Los scripts de `sql/` están escritos en dialecto Oracle (PL/SQL) como ejercicio de modelado y no se ejecutan en el pipeline; el almacén que sí corre es SQLite.
+- **El tablero no está publicado en la web.** Se distribuye como proyecto `.pbip` para abrirlo en Power BI Desktop.
+- **Las rutas del modelo de Power BI son absolutas**, tal como las guarda Power BI Desktop: hay que ajustarlas al clonar.
 
 ---
 
-## 👨‍💻 Autor
+## Autor
 
-**Martín Zapana Berrospi**
-* 🎓 Bachiller en Ciencias (Matemática) & Estudiante de Ingeniería de Sistemas (8vo Ciclo) — **Universidad Nacional de Ingeniería (UNI)**
-* 💼 LinkedIn: [martin-eduardo-zapana-berrospi](https://www.linkedin.com/in/martin-eduardo-zapana-berrospi/)
-* 🌐 Portafolio: [martinzapana.com](https://martinzapana.com)
+**Martín Zapana Berrospi** — Estudiante de Ingeniería de Sistemas (9no ciclo) y Bachiller en Ciencias con mención en Matemática, Universidad Nacional de Ingeniería (UNI).
+
+[Portafolio](https://www.martinzapana.com) · [LinkedIn](https://www.linkedin.com/in/martin-eduardo-zapana-berrospi/) · [GitHub](https://github.com/MartinZapanaBerrospi)

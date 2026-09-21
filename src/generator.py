@@ -11,6 +11,15 @@ if sys.stdout.encoding != 'utf-8':
     except Exception:
         pass
 
+OBSERVACIONES_RECLAMO = {
+    "SOBREFACTURACION_DATOS": "Descuadre entre consumo facturado y CDRs de datos tasados.",
+    "COBRO_NO_RECONOCIDO": "Cliente no reconoce cargo adicional; se contrasta contra CDRs del periodo.",
+    "ERROR_TASACION_VOZ": "Diferencia en segundos tasados de voz frente al detalle de llamadas.",
+    "PROMOCION_NO_APLICADA": "Promoción vigente del plan no descontada en el ciclo facturado.",
+    "ROAMING_NO_RECONOCIDO": "Eventos de roaming sin evidencia de uso en el detalle de CDRs.",
+}
+
+
 def generate_telecom_dataset():
     random.seed(42)
     np.random.seed(42)
@@ -267,7 +276,12 @@ def generate_telecom_dataset():
                     })
                     id_cdr += 1
 
-            subtotal = round(cargo_fijo + consumo_extra_facturado, 2)
+            # Descuento promocional vigente en una fracción de los recibos
+            descuento = 0.00
+            if random.random() < 0.12:
+                descuento = round(cargo_fijo * random.choice([0.10, 0.15, 0.20, 0.25]), 2)
+
+            subtotal = round(cargo_fijo + consumo_extra_facturado - descuento, 2)
             igv = round(subtotal * 0.18, 2)
             total = round(subtotal + igv, 2)
 
@@ -292,10 +306,36 @@ def generate_telecom_dataset():
             fecha_pago = (fecha_emision + timedelta(days=random.randint(2, 18))).strftime("%Y-%m-%d") if pagado else None
             monto_ajuste_aplicado = 0.00
 
-            # Si hubo anomalía, se genera el reclamo de post-facturación
+            # Si hubo anomalía, se genera el reclamo de post-facturación.
+            # El dictamen define cuánto se reconoce: solo lo reconocido se
+            # aplica como nota de crédito sobre la factura.
             if es_anomalia and random.random() < 0.85:
                 monto_reclamo = round((consumo_extra_facturado - consumo_extra_tasado) * 1.18, 2)
-                monto_ajuste_aplicado = monto_reclamo
+                tipo_incidencia = random.choices(
+                    [
+                        "SOBREFACTURACION_DATOS",
+                        "COBRO_NO_RECONOCIDO",
+                        "ERROR_TASACION_VOZ",
+                        "PROMOCION_NO_APLICADA",
+                        "ROAMING_NO_RECONOCIDO",
+                    ],
+                    weights=[0.42, 0.22, 0.16, 0.12, 0.08],
+                    k=1
+                )[0]
+                estado_reclamo = random.choices(
+                    ["PROCEDE", "PROCEDE_PARCIAL", "NO_PROCEDE", "EN_EVALUACION"],
+                    weights=[0.58, 0.20, 0.14, 0.08],
+                    k=1
+                )[0]
+
+                if estado_reclamo == "PROCEDE":
+                    monto_reconocido = monto_reclamo
+                elif estado_reclamo == "PROCEDE_PARCIAL":
+                    monto_reconocido = round(monto_reclamo * random.uniform(0.30, 0.80), 2)
+                else:
+                    monto_reconocido = 0.00
+
+                monto_ajuste_aplicado = monto_reconocido
                 ajustes.append({
                     "id_ajuste": id_ajuste,
                     "numero_reclamo": f"REC-{year}-{id_ajuste:06d}",
@@ -303,14 +343,19 @@ def generate_telecom_dataset():
                     "id_cliente": cl["id_cliente"],
                     "periodo_facturacion": periodo,
                     "fecha_registro": (fecha_emision + timedelta(days=random.randint(3, 10))).strftime("%Y-%m-%d %H:%M:%S"),
-                    "tipo_incidencia": "SOBREFACTURACION_DATOS",
+                    "tipo_incidencia": tipo_incidencia,
                     "monto_reclamado": monto_reclamo,
-                    "monto_reconocido": monto_reclamo,
-                    "estado_reclamo": "PROCEDE",
+                    "monto_reconocido": monto_reconocido,
+                    "estado_reclamo": estado_reclamo,
                     "usuario_analista": random.choice(["M. ZAPANA (Lead)", "Y. FLORES", "C. MENESES"]),
-                    "observaciones": "Descuadre validado contra CDRs tasados por rating engine."
+                    "observaciones": OBSERVACIONES_RECLAMO[tipo_incidencia]
                 })
                 id_ajuste += 1
+
+                # Un reclamo aún en evaluación mantiene la factura en disputa;
+                # una vez dictaminado, la factura vuelve a su estado de cobranza.
+                if estado_reclamo != "EN_EVALUACION":
+                    estado_factura = "PAGADA" if pagado else ("PENDIENTE" if dias_mora <= 15 else "VENCIDA")
 
             facturas.append({
                 "id_factura": id_factura,
@@ -323,7 +368,7 @@ def generate_telecom_dataset():
                 "fecha_vencimiento": fecha_venc.strftime("%Y-%m-%d"),
                 "monto_cargo_fijo": cargo_fijo,
                 "monto_consumo_extra": consumo_extra_facturado,
-                "monto_descuentos": 0.00,
+                "monto_descuentos": descuento,
                 "monto_ajustes": monto_ajuste_aplicado,
                 "subtotal": subtotal,
                 "monto_igv": igv,

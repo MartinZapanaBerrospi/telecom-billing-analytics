@@ -101,11 +101,6 @@ table dim_clientes
 		summarizeBy: none
 		sourceColumn: fecha_alta
 
-		variation Variación
-			isDefault
-			relationship: 7b8a365c-3009-486a-b87e-f40ce5cfbf11
-			defaultHierarchy: LocalDateTable_689047d1-fa8b-461a-aadb-26213f36794f.'Jerarquía de fechas'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date

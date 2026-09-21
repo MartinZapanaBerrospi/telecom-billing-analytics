@@ -43,8 +43,8 @@ table dim_planes
 		annotation SummarizationSetBy = Automatic
 
 	column cargo_fijo_mensual
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: "S/ "#,##0.00
 		lineageTag: 746a77f2-1c44-46f3-b9c7-61a0289383f9
 		summarizeBy: sum
 		sourceColumn: cargo_fijo_mensual
@@ -52,8 +52,8 @@ table dim_planes
 		annotation SummarizationSetBy = Automatic
 
 	column cuota_datos_gb
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: #,##0.00
 		lineageTag: ed2a324f-7d4b-4aeb-b64e-a0f10c99acab
 		summarizeBy: sum
 		sourceColumn: cuota_datos_gb
@@ -91,7 +91,7 @@ table dim_planes
 				let
 				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\dim_planes.csv"),[Delimiter=",", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.None]),
 				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
-				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_plan", Int64.Type}, {"codigo_plan", type text}, {"nombre_plan", type text}, {"segmento", type text}, {"tipo_servicio", type text}, {"cargo_fijo_mensual", Int64.Type}, {"cuota_datos_gb", Int64.Type}, {"minutos_voz", type text}, {"tarifa_gb_adicional", Int64.Type}, {"vigente", type text}})
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_plan", Int64.Type}, {"codigo_plan", type text}, {"nombre_plan", type text}, {"segmento", type text}, {"tipo_servicio", type text}, {"cargo_fijo_mensual", Currency.Type}, {"cuota_datos_gb", type number}, {"minutos_voz", type text}, {"tarifa_gb_adicional", Int64.Type}, {"vigente", type text}})
 				in
 				    #"Tipo cambiado"
 

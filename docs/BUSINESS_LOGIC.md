@@ -1,6 +1,6 @@
 # 📡 Lógica de Negocio: Facturación & Revenue Assurance en Telecomunicaciones
 
-Este documento detalla la operativa comercial, tecnológica y regulatoria de los ciclos de facturación masiva y soporte operacional de telecomunicaciones en el Perú (**Claro, Entel, Telefónica**).
+Este documento detalla la operativa comercial, tecnológica y regulatoria de los ciclos de facturación masiva y soporte operacional de telecomunicaciones en el mercado peruano.
 
 ---
 

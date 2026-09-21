@@ -43,11 +43,6 @@ table fact_ajustes_reclamos
 		summarizeBy: none
 		sourceColumn: periodo_facturacion
 
-		variation Variación
-			isDefault
-			relationship: f0884c6b-a167-4d30-b33c-b6c43ae99c25
-			defaultHierarchy: LocalDateTable_9436fee5-0169-4243-b010-5535c3443453.'Jerarquía de fechas'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -58,11 +53,6 @@ table fact_ajustes_reclamos
 		lineageTag: 4bdf9a7f-2094-4892-853a-0903a166acc6
 		summarizeBy: none
 		sourceColumn: fecha_registro
-
-		variation Variación
-			isDefault
-			relationship: 1eb18b95-2a83-45b2-81f0-42127065ae69
-			defaultHierarchy: LocalDateTable_a3d5669c-fa08-4604-bdb4-74e56e18b42d.'Jerarquía de fechas'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -75,8 +65,8 @@ table fact_ajustes_reclamos
 		annotation SummarizationSetBy = Automatic
 
 	column monto_reclamado
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: "S/ "#,##0.00
 		lineageTag: a4b68def-81fd-4b8f-93e8-e5bc3af63fe1
 		summarizeBy: sum
 		sourceColumn: monto_reclamado
@@ -84,8 +74,8 @@ table fact_ajustes_reclamos
 		annotation SummarizationSetBy = Automatic
 
 	column monto_reconocido
-		dataType: int64
-		formatString: 0
+		dataType: decimal
+		formatString: "S/ "#,##0.00
 		lineageTag: 8310ac36-a524-440a-b33e-a3b328fb1cfb
 		summarizeBy: sum
 		sourceColumn: monto_reconocido
@@ -122,7 +112,7 @@ table fact_ajustes_reclamos
 				let
 				    Origen = Csv.Document(File.Contents("C:\Users\marzabe\GitHub\telecom-billing-analytics\data\fact_ajustes_reclamos.csv"),[Delimiter=",", Columns=12, Encoding=1252, QuoteStyle=QuoteStyle.None]),
 				    #"Encabezados promovidos" = Table.PromoteHeaders(Origen, [PromoteAllScalars=true]),
-				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_ajuste", Int64.Type}, {"numero_reclamo", type text}, {"id_factura", Int64.Type}, {"id_cliente", Int64.Type}, {"periodo_facturacion", type date}, {"fecha_registro", type datetime}, {"tipo_incidencia", type text}, {"monto_reclamado", Int64.Type}, {"monto_reconocido", Int64.Type}, {"estado_reclamo", type text}, {"usuario_analista", type text}, {"observaciones", type text}})
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"id_ajuste", Int64.Type}, {"numero_reclamo", type text}, {"id_factura", Int64.Type}, {"id_cliente", Int64.Type}, {"periodo_facturacion", type date}, {"fecha_registro", type datetime}, {"tipo_incidencia", type text}, {"monto_reclamado", Currency.Type}, {"monto_reconocido", Currency.Type}, {"estado_reclamo", type text}, {"usuario_analista", type text}, {"observaciones", type text}})
 				in
 				    #"Tipo cambiado"
 

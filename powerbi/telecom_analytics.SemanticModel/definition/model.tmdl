@@ -7,28 +7,18 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation __PBI_TimeIntelligenceEnabled = 1
+annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_QueryOrder = ["dim_clientes","dim_planes","dim_ciclos_facturacion","fact_ajustes_reclamos","fact_consumos_cdr","fact_facturas_emitidas"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
 ref table dim_clientes
-ref table DateTableTemplate_a18b534a-91e8-44ae-97e0-3d79459b153c
-ref table LocalDateTable_689047d1-fa8b-461a-aadb-26213f36794f
 ref table dim_planes
 ref table dim_ciclos_facturacion
 ref table fact_ajustes_reclamos
-ref table LocalDateTable_9436fee5-0169-4243-b010-5535c3443453
-ref table LocalDateTable_a3d5669c-fa08-4604-bdb4-74e56e18b42d
 ref table fact_consumos_cdr
-ref table LocalDateTable_40639789-8ef6-4f04-8f73-8b6debe0e5c9
-ref table LocalDateTable_89f02e6b-e4db-4701-b673-8e4db2840d45
 ref table fact_facturas_emitidas
-ref table LocalDateTable_ba7943f7-d09f-45a9-b640-33d6165ec87e
-ref table LocalDateTable_ad40238f-9922-456d-b5d1-34462d1fba37
-ref table LocalDateTable_9be7ba07-0457-4411-8b63-ee8d688cc912
-ref table LocalDateTable_a041e53d-32f5-4aca-a304-22b27ea43df1
 ref table _Medidas
 ref table dim_calendario
 
