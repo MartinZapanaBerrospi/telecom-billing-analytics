@@ -1,15 +1,54 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
   "name": "chart_incidencias",
   "position": {
     "x": 960,
     "y": 235,
-    "width": 935,
+    "z": 1000,
     "height": 445,
-    "z": 1000
+    "width": 935
   },
   "visual": {
     "visualType": "donutChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_ajustes_reclamos"
+                    }
+                  },
+                  "Property": "tipo_incidencia"
+                }
+              },
+              "queryRef": "fact_ajustes_reclamos.tipo_incidencia",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Total Monto Ajustado NC"
+                }
+              },
+              "queryRef": "_Medidas.Total Monto Ajustado NC"
+            }
+          ]
+        }
+      }
+    },
     "visualContainerObjects": {
       "background": [
         {
@@ -22,9 +61,7 @@
               }
             },
             "color": {
-              "solid": {
-                "color": "#FFFFFF"
-              }
+              "solid": {}
             },
             "transparency": {
               "expr": {
@@ -47,9 +84,7 @@
               }
             },
             "color": {
-              "solid": {
-                "color": "#E2E8F0"
-              }
+              "solid": {}
             },
             "radius": {
               "expr": {
@@ -72,9 +107,7 @@
               }
             },
             "color": {
-              "solid": {
-                "color": "#94A3B8"
-              }
+              "solid": {}
             },
             "position": {
               "expr": {
@@ -93,44 +126,6 @@
           }
         }
       ]
-    },
-    "query": {
-      "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_ajustes_reclamos"
-                    }
-                  },
-                  "Property": "tipo_incidencia"
-                }
-              },
-              "queryRef": "fact_ajustes_reclamos.tipo_incidencia"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Medidas"
-                    }
-                  },
-                  "Property": "Total Monto Ajustado NC"
-                }
-              },
-              "queryRef": "_Medidas.Total Monto Ajustado NC"
-            }
-          ]
-        }
-      }
     }
   }
 }

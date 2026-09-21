@@ -84,3 +84,4 @@ relationship rel_calendario_facturas
 relationship rel_calendario_cdrs
 	fromColumn: fact_consumos_cdr.fecha_hora_evento
 	toColumn: dim_calendario.Date
+

@@ -35,21 +35,21 @@ table dim_calendario
 
 	column Mes_Nombre
 		dataType: string
-		sortByColumn: Mes_Numero
 		lineageTag: 20260101-0000-0000-0000-000000000005
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Mes_Nombre]
+		sortByColumn: Mes_Numero
 
 		annotation SummarizationSetBy = Automatic
 
 	column Periodo
 		dataType: string
-		sortByColumn: Anio_Mes
 		lineageTag: 20260101-0000-0000-0000-000000000006
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Periodo]
+		sortByColumn: Anio_Mes
 
 		annotation SummarizationSetBy = Automatic
 
@@ -73,15 +73,16 @@ table dim_calendario
 
 	partition dim_calendario = calculated
 		mode: import
-		source = 
-			ADDCOLUMNS(
-				CALENDAR(DATE(2025, 1, 1), DATE(2026, 12, 31)),
-				"Anio", YEAR([Date]),
-				"Mes_Numero", MONTH([Date]),
-				"Mes_Nombre", FORMAT([Date], "MMMM"),
-				"Periodo", FORMAT([Date], "YYYY-MM"),
-				"Trimestre", "T" & FORMAT([Date], "Q"),
-				"Anio_Mes", FORMAT([Date], "YYYYMM")
-			)
+		source =
+				ADDCOLUMNS(
+					CALENDAR(DATE(2025, 1, 1), DATE(2026, 12, 31)),
+					"Anio", YEAR([Date]),
+					"Mes_Numero", MONTH([Date]),
+					"Mes_Nombre", FORMAT([Date], "MMMM"),
+					"Periodo", FORMAT([Date], "YYYY-MM"),
+					"Trimestre", "T" & FORMAT([Date], "Q"),
+					"Anio_Mes", FORMAT([Date], "YYYYMM")
+				)
 
 	annotation PBI_Id = 202601010001
+
