@@ -52,7 +52,7 @@ table dim_planes
 		annotation SummarizationSetBy = Automatic
 
 	column cuota_datos_gb
-		dataType: decimal
+		dataType: double
 		formatString: #,##0.00
 		lineageTag: ed2a324f-7d4b-4aeb-b64e-a0f10c99acab
 		summarizeBy: sum

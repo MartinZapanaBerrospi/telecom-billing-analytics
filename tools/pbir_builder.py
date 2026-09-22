@@ -1,3 +1,20 @@
+"""Andamiaje del informe PBIR. NO forma parte del pipeline: no lo ejecutes a ciegas.
+
+Este script generó desde cero los JSON de `powerbi/telecom_analytics.Report/`
+(las tres páginas, sus visuales, el posicionamiento del lienzo y el estilo de
+los contenedores) cuando se armó el informe. Se conserva porque documenta cómo
+se construyó el tablero de forma programática en lugar de a mano.
+
+Advertencia: el informe versionado ya divergió de lo que produce este archivo,
+porque Power BI Desktop lo reescribió al guardarlo y algunos visuales se
+ajustaron después. **Ejecutarlo borra la carpeta `pages/` y la regenera**,
+perdiendo esos ajustes. Úsalo solo si quieres volver a partir del diseño base,
+y revisa el `git diff` antes de aceptar el resultado.
+
+Para cambios puntuales del tablero, edita el informe en Power BI Desktop o
+modifica el `visual.json` correspondiente.
+"""
+
 import os
 import sys
 import json

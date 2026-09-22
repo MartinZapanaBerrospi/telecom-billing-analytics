@@ -1,13 +1,29 @@
+# --- Python -----------------------------------------------------------------
 __pycache__/
 *.py[cod]
 *$py.class
-*.csv
-*.xlsx
-*.db
 .pytest_cache/
 .env
 .venv/
 env/
 venv/
+
+# --- Datos generados por el pipeline ----------------------------------------
+# Todo lo que hay en data/ lo reconstruye `python src/generator.py` con semilla
+# fija, así que no se versiona: el repo guarda el código, no su salida.
+*.csv
+*.xlsx
+*.db
+
+# --- Estado local de Power BI Desktop ---------------------------------------
+# localSettings.json guarda firmas cifradas atadas a la cuenta de Windows y
+# cache.abf es el caché binario del modelo (megabytes que se reescriben en cada
+# guardado). Power BI los regenera solo; versionarlos ensucia cada commit.
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.abf
+*.pbix
+
+# --- Sistema operativo ------------------------------------------------------
 .DS_Store
 Thumbs.db

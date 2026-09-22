@@ -1,3 +1,19 @@
+"""Paso 1 del pipeline: genera el dataset sintético en `data/`.
+
+Construye el parque de suscriptores, los planes, los tres ciclos de corte, los
+recibos emitidos, los CDR tasados y los reclamos de post-facturación, y los
+escribe como CSV. Las reglas de negocio que modela están descritas en
+`docs/BUSINESS_LOGIC.md`.
+
+Los descuadres entre lo facturado y los CDR se inyectan de forma controlada:
+son el insumo de la página de auditoría del tablero. La semilla es fija
+(`random.seed(42)`), así que cualquiera que lo ejecute obtiene exactamente las
+mismas cifras que aparecen en el README.
+
+Uso:
+    python src/generator.py
+"""
+
 import os
 import sys
 import random

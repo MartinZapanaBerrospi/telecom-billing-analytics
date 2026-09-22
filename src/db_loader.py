@@ -1,3 +1,19 @@
+"""Paso 2 del pipeline: carga el DWH en SQLite y corre las consultas analíticas.
+
+Lee los CSV de `data/`, recrea `data/telecom_analytics.db` desde cero con el
+esquema en estrella (claves foráneas declaradas) y ejecuta sobre él las
+tres consultas de control, que imprime en consola como tablas:
+
+    1. Evolución mensual y variación MoM  -> CTE + `LAG()`
+    2. Revenue leakage por tipo de reclamo -> `DENSE_RANK()` por impacto
+    3. Cierre operacional por ciclo de corte -> tasa de cobranza y días de mora
+
+Requiere haber corrido antes `src/generator.py`.
+
+Uso:
+    python src/db_loader.py
+"""
+
 import os
 import sys
 import sqlite3

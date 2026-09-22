@@ -46,7 +46,7 @@ table fact_consumos_cdr
 		annotation SummarizationSetBy = Automatic
 
 	column volumen_mb
-		dataType: decimal
+		dataType: double
 		formatString: #,##0.00
 		lineageTag: 1cba7b36-ae25-4219-adc5-b1b62065a8ed
 		summarizeBy: sum
@@ -98,6 +98,8 @@ table fact_consumos_cdr
 		lineageTag: 96a1221a-0b72-45f1-820e-1e78508aea8e
 		summarizeBy: none
 		sourceColumn: fecha_evento
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	partition fact_consumos_cdr = m
 		mode: import

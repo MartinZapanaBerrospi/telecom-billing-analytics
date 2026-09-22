@@ -1,3 +1,17 @@
+"""Paso 3 del pipeline: concilia CDR contra recibos y emite el reporte operativo.
+
+Cruza los consumos tasados contra el monto de consumo extra de cada recibo,
+marca los descuadres, calcula la tasa de error de tasación y los indicadores de
+morosidad, y escribe `data/Reporte_Operacional_PostFacturacion.xlsx` con cuatro
+hojas formateadas: resumen por ciclo, auditoría de fugas de ingreso, ajustes y
+notas de crédito, y detalle de CDR tasados.
+
+Requiere haber corrido antes `src/generator.py`.
+
+Uso:
+    python src/etl_pipeline.py
+"""
+
 import os
 import sys
 import pandas as pd

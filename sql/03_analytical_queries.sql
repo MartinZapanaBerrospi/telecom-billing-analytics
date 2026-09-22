@@ -37,7 +37,7 @@ ORDER BY periodo_facturacion DESC;
 
 
 -- ----------------------------------------------------------------------------
--- CASO 2: DETECCIÓN DE ANOMALÍAS Y CLIENTES CON CONSUMO ATÍPICO (> 3x PROMEDIO)
+-- CASO 2: DETECCIÓN DE ANOMALÍAS Y CLIENTES CON CONSUMO ATÍPICO (> 2.5x PROMEDIO)
 -- Usa AVG() OVER (PARTITION BY...) y ROW_NUMBER() para ranking de desviaciones
 -- ----------------------------------------------------------------------------
 WITH baseline_cliente AS (

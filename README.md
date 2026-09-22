@@ -31,9 +31,9 @@ El área de post-facturación necesita responder cada mes: cuánto se emitió, c
 |---|---|---|
 | Generación de datos | Python (pandas, numpy) | Crea el parque de suscriptores, planes, ciclos, recibos, CDR y reclamos con reglas de negocio y descuadres inyectados de forma controlada |
 | Almacén analítico | SQLite | Esquema dimensional en estrella con claves foráneas, cargado desde los CSV |
-| Consultas analíticas | SQL (funciones de ventana y CTE) | Variación mensual (MoM) con `LAG()`, detección de consumos atípicos frente al promedio móvil del cliente y control por ciclo |
+| Consultas analíticas | SQL (funciones de ventana y CTE) | Variación mensual (MoM) con `LAG()`, ranking de fugas de ingreso por tipo de reclamo con `DENSE_RANK()` y control de cierre por ciclo de corte |
 | Conciliación y reporte | Python (pandas, openpyxl) | Cruza CDR contra recibos, calcula tasa de error y morosidad, y genera un libro Excel multihoja con formato |
-| Modelo semántico | Power BI (PBIP + TMDL) | Modelo en estrella con calendario propio y 19 medidas DAX versionadas como texto |
+| Modelo semántico | Power BI (PBIP + TMDL) | Modelo en estrella con calendario propio y 18 medidas DAX versionadas como texto |
 | Pruebas | pytest | Valida la existencia de los datasets y la integridad contable de cada recibo |
 | Integración continua | GitHub Actions | Ejecuta el pipeline y las pruebas en cada push |
 
@@ -78,9 +78,12 @@ erDiagram
     dim_clientes ||--o{ fact_consumos_cdr : id_cliente
     dim_planes ||--o{ fact_consumos_cdr : id_plan
     dim_calendario ||--o{ fact_consumos_cdr : fecha_evento
-    fact_facturas_emitidas ||--o{ fact_ajustes_reclamos : id_factura
     dim_clientes ||--o{ fact_ajustes_reclamos : id_cliente
+    dim_calendario ||--o{ fact_ajustes_reclamos : fecha_reclamo
+    fact_facturas_emitidas ||--o{ fact_ajustes_reclamos : id_factura
 ```
+
+Son 11 relaciones en total; 9 quedan activas y 2 se declaran inactivas a propósito para no crear caminos de filtro ambiguos. El detalle está en [`powerbi/README.md`](powerbi/README.md#el-modelo-semántico).
 
 **Decisiones de modelado y por qué:**
 
@@ -95,7 +98,7 @@ erDiagram
 
 ## Medidas DAX
 
-Definidas en [`_Medidas.tmdl`](powerbi/telecom_analytics.SemanticModel/definition/tables/_Medidas.tmdl) y agrupadas en tres carpetas:
+Las 18 medidas están definidas en [`_Medidas.tmdl`](powerbi/telecom_analytics.SemanticModel/definition/tables/_Medidas.tmdl) y agrupadas en tres carpetas:
 
 | Carpeta | Medidas | Para qué |
 |---|---|---|
@@ -173,17 +176,35 @@ Los datos no se versionan (`data/` está en `.gitignore`): se regeneran con el p
 
 ```
 telecom-billing-analytics/
-├── src/
-│   ├── generator.py          # Generación del dataset sintético
-│   ├── db_loader.py          # Carga del DWH en SQLite y consultas analíticas
-│   ├── etl_pipeline.py       # Conciliación CDR vs. recibos y reporte Excel
-│   └── pbir_builder.py       # Utilidades de construcción del informe
-├── sql/                      # DDL, package PL/SQL, consultas y vistas (dialecto Oracle)
-├── powerbi/                  # Proyecto .pbip: modelo semántico (TMDL), informe y tema
-├── docs/BUSINESS_LOGIC.md    # Reglas de negocio del dominio de facturación
-├── tests/test_pipeline.py    # Pruebas de integridad contable
-└── data/                     # Generado, no versionado
+│
+├── src/                       # El pipeline ejecutable, en orden de ejecución
+│   ├── generator.py           # 1. Genera el dataset sintético en data/
+│   ├── db_loader.py           # 2. Carga el DWH en SQLite y corre las consultas
+│   └── etl_pipeline.py        # 3. Concilia CDR vs. recibos y emite el Excel
+│
+├── sql/                       # Esquema, PL/SQL y vistas en dialecto Oracle
+│   └── README.md              #    → qué es cada script y por qué no se ejecuta
+│
+├── powerbi/                   # Proyecto .pbip: modelo semántico (TMDL) e informe
+│   └── README.md              #    → estructura del modelo, medidas y visuales
+│
+├── docs/
+│   └── BUSINESS_LOGIC.md      # Reglas del dominio: ciclos, IGV, notas de crédito
+│
+├── tests/
+│   └── test_pipeline.py       # Integridad contable y referencial del dataset
+│
+├── tools/
+│   └── pbir_builder.py        # Andamiaje con el que se generó el informe (histórico)
+│
+├── .github/workflows/ci.yml   # Corre el pipeline y las pruebas en cada push
+├── requirements.txt
+└── data/                      # Salida del pipeline. Generado, no versionado.
 ```
+
+Cada carpeta con lógica propia tiene su README: [`sql/README.md`](sql/README.md) explica los scripts de Oracle y en qué se diferencian de lo que sí corre, y [`powerbi/README.md`](powerbi/README.md) documenta el modelo semántico, las 18 medidas y los visuales de cada página.
+
+**Sobre `tools/pbir_builder.py`:** los JSON del informe se generaron con ese script en lugar de armar los visuales a mano. Ya no está sincronizado con lo que hay versionado —Power BI Desktop reescribió los archivos al guardar— y ejecutarlo borraría la carpeta `pages/` para regenerarla. Está fuera de `src/` justamente para que nadie lo corra creyendo que es parte del pipeline.
 
 ---
 

@@ -43,3 +43,4 @@ relationship rel_calendario_cdrs
 relationship rel_calendario_reclamos
 	fromColumn: fact_ajustes_reclamos.fecha_reclamo
 	toColumn: dim_calendario.Date
+

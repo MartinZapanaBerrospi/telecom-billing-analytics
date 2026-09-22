@@ -114,6 +114,8 @@ table fact_ajustes_reclamos
 		summarizeBy: none
 		sourceColumn: fecha_reclamo
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	partition fact_ajustes_reclamos = m
 		mode: import
 		source =
