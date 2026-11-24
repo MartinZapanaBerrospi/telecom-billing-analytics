@@ -33,7 +33,8 @@ El área de post-facturación necesita responder cada mes: cuánto se emitió, c
 | Almacén analítico | SQLite | Esquema dimensional en estrella con claves foráneas, cargado desde los CSV |
 | Consultas analíticas | SQL (funciones de ventana y CTE) | Variación mensual (MoM) con `LAG()`, ranking de fugas de ingreso por tipo de reclamo con `DENSE_RANK()` y control de cierre por ciclo de corte |
 | Conciliación y reporte | Python (pandas, openpyxl) | Cruza CDR contra recibos, calcula tasa de error y morosidad, y genera un libro Excel multihoja con formato |
-| Modelo semántico | Power BI (PBIP + TMDL) | Modelo en estrella con calendario propio y 18 medidas DAX versionadas como texto |
+| Modelo semántico | Power BI (PBIP + TMDL) | Modelo en estrella con calendario propio y 66 medidas DAX versionadas como texto |
+| Tablero | Power BI (PBIR generado por script) | Tres páginas para gerencia con título-conclusión y tres páginas de detalle por *drill-through* |
 | Pruebas | pytest | Valida la existencia de los datasets y la integridad contable de cada recibo |
 | Integración continua | GitHub Actions | Ejecuta el pipeline y las pruebas en cada push |
 
@@ -98,37 +99,49 @@ Son 11 relaciones en total; 9 quedan activas y 2 se declaran inactivas a propós
 
 ## Medidas DAX
 
-Las 18 medidas están definidas en [`_Medidas.tmdl`](powerbi/telecom_analytics.SemanticModel/definition/tables/_Medidas.tmdl) y agrupadas en tres carpetas:
+Las 66 medidas están en [`_Medidas.tmdl`](powerbi/telecom_analytics.SemanticModel/definition/tables/_Medidas.tmdl), en cuatro carpetas:
 
 | Carpeta | Medidas | Para qué |
 |---|---|---|
 | Core facturación | Facturación Total, Total Cargo Fijo, Total Consumo Extra, Total Notas Crédito, Facturación Neta | Composición del ingreso emitido y su neto tras notas de crédito |
-| Inteligencia de tiempo | Facturación Mes Anterior, Delta Facturación MoM, Variación MoM % | Evolución mes contra mes sobre `dim_calendario` |
+| Inteligencia de tiempo | Facturación Último Mes, Facturación Mes Anterior, Delta Facturación MoM, Variación MoM % | Último mes con datos contra el mes previo |
 | Aseguramiento y cobranza | Tasa Error Tasación %, Monto Recaudado, Efectividad Cobranza %, Cartera en Mora, Promedio Días Mora, Total Suscriptores, Total CDRs Tasados, Total Costo Tasado CDR, Total Monto Ajustado NC, Total Reclamos Registrados | Calidad de la facturación y salud de la cartera |
+| Tablero gerencial | 47 medidas | Indicadores derivados (mora sobre lo facturado, mora con más de 30 días, recibos descuadrados…), valores de tarjeta y medidas ocultas con el texto y el color de cada comparación |
 
-Por ejemplo, la facturación neta y la variación mensual:
+La variación mensual se corrigió en el rediseño: la versión anterior desplazaba todo el calendario un mes con `DATEADD` y, como el calendario cubre 2025–2026 pero los datos solo seis meses, comparaba el periodo consigo mismo y daba siempre 0,00 %. Ahora compara el último mes con recibos del contexto contra el anterior:
 
 ```dax
-Facturación Neta = [Facturación Total] - [Total Notas Crédito]
-
 Facturación Mes Anterior =
-CALCULATE([Facturación Total], DATEADD(dim_calendario[Date], -1, MONTH))
+VAR _ultima = MAX(fact_facturas_emitidas[fecha_emision])
+VAR _inicio = EOMONTH(_ultima, -2) + 1
+VAR _fin = EOMONTH(_ultima, -1)
+RETURN
+    IF(NOT ISBLANK(_ultima),
+       CALCULATE([Facturación Total], REMOVEFILTERS(dim_calendario),
+                 DATESBETWEEN(dim_calendario[Date], _inicio, _fin)))
 
-Variación MoM % =
-DIVIDE([Delta Facturación MoM], [Facturación Mes Anterior], 0)
+Variación MoM % = DIVIDE([Delta Facturación MoM], [Facturación Mes Anterior])   -- feb-26 vs ene-26: +0,04 %
 ```
 
 ---
 
 ## El tablero
 
-Tres páginas en [`powerbi/telecom_analytics.pbip`](powerbi/):
+**[Ver el tablero publicado](https://app.powerbi.com/view?r=eyJrIjoiNWExZmMwMjAtYTY3My00NjFlLTg1Y2UtYjg0ZGM3ZDhkODFkIiwidCI6IjFlYmE0NDNmLTIzZTUtNDUzNC05MGQxLTA5NzZhYWJlODZhYyIsImMiOjR9&pageName=page_01_resumen)** · definido como código en [`tools/build_report.py`](tools/build_report.py)
 
-| Página | Pregunta que responde |
-|---|---|
-| **Resumen ejecutivo** | ¿Cuánto se emitió y cuánto quedó neto? ¿Cómo evoluciona mes a mes y cómo se reparte por ciclo, segmento y plan? |
-| **Auditoría de tasación** | ¿Cuántos recibos están descuadrados frente a sus CDR? ¿Qué tipos de incidencia predominan y cuánto se reconoce en notas de crédito? |
-| **Cobranza y mora** | ¿Qué porcentaje se recaudó? ¿Cuánto hay en mora, con cuántos días promedio y en qué regiones? |
+Sigue el mismo estándar gerencial que los demás tableros del portafolio: el título de cada página es la conclusión, cuatro tarjetas con su comparación, la barra clave en color y el resto en gris, una sola línea de *Acción* y el detalle en páginas de *drill-through*. El pie de cada página avisa que los datos son sintéticos.
+
+| Página | Título (la conclusión) | Gráfico principal |
+|---|---|---|
+| **1. Resumen** | Se cobró el 77 % de lo facturado | Qué parte de lo facturado cada mes está cobrada, vencida o por vencer |
+| **2. Conciliación y tasación** | La sobrefacturación de datos explica el 43 % de las notas de crédito | Notas de crédito por tipo de incidencia, con la sobrefacturación de datos en rojo |
+| **3. Cobranza** | S/ 1,36 millones en mora, con 56 días promedio de atraso | Mora por días de atraso: 75 % tiene entre 31 y 90 días |
+
+![Resumen](docs/img/01_resumen.png)
+![Conciliación y tasación](docs/img/02_conciliacion.png)
+![Cobranza](docs/img/03_cobranza.png)
+
+Las páginas de detalle (por segmento, por incidencia y por región) están ocultas y se abren con clic derecho → *Obtener detalles*. La descripción de cada visual está en [`powerbi/README.md`](powerbi/README.md#las-páginas-del-informe).
 
 ---
 
@@ -145,7 +158,8 @@ Resultados sobre el dataset sintético generado con la semilla por defecto:
 | Procedencia de reclamos | 76.5% | Procede total o parcialmente; se reconoce el 68.8% del monto reclamado |
 | Efectividad de cobranza | 76.6% | Sobre el monto emitido |
 | Cartera en mora | S/ 1 357 196.18 | Con 55.7 días promedio de atraso |
-| Incidencia más frecuente | Sobrefacturación de datos | 42% de los reclamos registrados |
+| Incidencia más frecuente | Sobrefacturación de datos | 42% de los reclamos y 43% del monto en notas de crédito |
+| Mora con más de 30 días | S/ 1 099 627.77 | 81% de la cartera en mora; ninguna región se aparta (18.5% a 20.9% de lo facturado) |
 
 ---
 
@@ -189,22 +203,24 @@ telecom-billing-analytics/
 │   └── README.md              #    → estructura del modelo, medidas y visuales
 │
 ├── docs/
-│   └── BUSINESS_LOGIC.md      # Reglas del dominio: ciclos, IGV, notas de crédito
+│   ├── BUSINESS_LOGIC.md      # Reglas del dominio: ciclos, IGV, notas de crédito
+│   └── img/                   # Capturas del tablero
 │
 ├── tests/
 │   └── test_pipeline.py       # Integridad contable y referencial del dataset
 │
 ├── tools/
-│   └── pbir_builder.py        # Andamiaje con el que se generó el informe (histórico)
+│   ├── build_report.py        # Genera el informe de Power BI (páginas, visuales y tema)
+│   └── capturas.ps1           # Captura las páginas abiertas en Power BI Desktop
 │
 ├── .github/workflows/ci.yml   # Corre el pipeline y las pruebas en cada push
 ├── requirements.txt
 └── data/                      # Salida del pipeline. Generado, no versionado.
 ```
 
-Cada carpeta con lógica propia tiene su README: [`sql/README.md`](sql/README.md) explica los scripts de Oracle y en qué se diferencian de lo que sí corre, y [`powerbi/README.md`](powerbi/README.md) documenta el modelo semántico, las 18 medidas y los visuales de cada página.
+Cada carpeta con lógica propia tiene su README: [`sql/README.md`](sql/README.md) explica los scripts de Oracle y en qué se diferencian de lo que sí corre, y [`powerbi/README.md`](powerbi/README.md) documenta el modelo semántico, las medidas y los visuales de cada página.
 
-**Sobre `tools/pbir_builder.py`:** los JSON del informe se generaron con ese script en lugar de armar los visuales a mano. Ya no está sincronizado con lo que hay versionado —Power BI Desktop reescribió los archivos al guardar— y ejecutarlo borraría la carpeta `pages/` para regenerarla. Está fuera de `src/` justamente para que nadie lo corra creyendo que es parte del pipeline.
+**Sobre `tools/build_report.py`:** el informe de Power BI se escribe desde ese script, no a mano en Desktop. Así el diseño de cada página se revisa en un *diff* y se regenera igual. Power BI Desktop reescribe los archivos al guardar, así que antes de cada commit se vuelve a correr `python tools/build_report.py`.
 
 ---
 
@@ -214,7 +230,6 @@ Lo que este proyecto **no** es, para no confundir a quien lo evalúe:
 
 - **Los datos son sintéticos.** Las cifras reflejan las reglas del generador, no el comportamiento real de una operadora: no hay conclusiones extrapolables a una empresa concreta.
 - **El motor es SQLite, no Oracle.** Los scripts de `sql/` están escritos en dialecto Oracle (PL/SQL) como ejercicio de modelado y no se ejecutan en el pipeline; el almacén que sí corre es SQLite.
-- **El tablero no está publicado en la web.** Se distribuye como proyecto `.pbip` para abrirlo en Power BI Desktop.
 - **Las rutas del modelo de Power BI son absolutas**, tal como las guarda Power BI Desktop: hay que ajustarlas al clonar.
 
 ---

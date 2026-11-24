@@ -3,7 +3,10 @@
   "pageOrder": [
     "page_01_resumen",
     "page_02_auditoria",
-    "page_03_cobranzas"
+    "page_03_cobranzas",
+    "d1_segmento",
+    "d2_incidencia",
+    "d3_region"
   ],
   "activePageName": "page_01_resumen"
 }
