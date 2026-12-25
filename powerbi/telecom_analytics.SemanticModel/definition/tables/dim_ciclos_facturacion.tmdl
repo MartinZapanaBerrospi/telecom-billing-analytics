@@ -53,6 +53,13 @@ table dim_ciclos_facturacion
 
 		annotation SummarizationSetBy = Automatic
 
+	column Ciclo = SUBSTITUTE(dim_ciclos_facturacion[descripcion], " - ", ": ")
+		dataType: string
+		lineageTag: 589b0259-73b0-58fb-9ef8-14d76397345c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
 	partition dim_ciclos_facturacion = m
 		mode: import
 		source =

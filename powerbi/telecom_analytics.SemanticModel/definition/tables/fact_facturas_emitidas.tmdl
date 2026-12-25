@@ -187,6 +187,53 @@ table fact_facturas_emitidas
 
 		annotation SummarizationSetBy = Automatic
 
+	column 'Orden estado' = SWITCH(fact_facturas_emitidas[estado_factura], "PAGADA", 1, "VENCIDA", 2, "PENDIENTE", 3, "EN_RECLAMO", 4, 5)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 34062dab-36ef-5095-bd2d-534c520978db
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Estado de cobro' =
+			SWITCH(fact_facturas_emitidas[estado_factura],
+				"PAGADA", "Cobrado",
+				"VENCIDA", "Vencido",
+				"PENDIENTE", "Por vencer",
+				"EN_RECLAMO", "En reclamo",
+				fact_facturas_emitidas[estado_factura])
+		dataType: string
+		lineageTag: 3d8f7eed-1534-5428-995e-d995fc8b788b
+		summarizeBy: none
+		sortByColumn: 'Orden estado'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Orden tramo' =
+			VAR d = fact_facturas_emitidas[dias_mora]
+			RETURN IF(fact_facturas_emitidas[estado_factura] = "VENCIDA", SWITCH(TRUE(), d <= 30, 1, d <= 60, 2, d <= 90, 3, 4))
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e802da91-95bc-5a9c-bd70-ac4437d96618
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Tramo de atraso' =
+			SWITCH(fact_facturas_emitidas[Orden tramo],
+				1, "Hasta 30 días",
+				2, "31 a 60 días",
+				3, "61 a 90 días",
+				4, "Más de 90 días")
+		dataType: string
+		lineageTag: 5b873de8-86ac-543b-bc1d-b764614248ab
+		summarizeBy: none
+		sortByColumn: 'Orden tramo'
+
+		annotation SummarizationSetBy = Automatic
+
 	partition fact_facturas_emitidas = m
 		mode: import
 		source =

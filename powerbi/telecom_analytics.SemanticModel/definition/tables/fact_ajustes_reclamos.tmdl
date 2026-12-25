@@ -116,6 +116,52 @@ table fact_ajustes_reclamos
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	column Incidencia =
+			SWITCH(fact_ajustes_reclamos[tipo_incidencia],
+				"SOBREFACTURACION_DATOS", "Sobrefacturación de datos",
+				"COBRO_NO_RECONOCIDO", "Cobro no reconocido",
+				"ERROR_TASACION_VOZ", "Error de tasación de voz",
+				"PROMOCION_NO_APLICADA", "Promoción no aplicada",
+				"ROAMING_NO_RECONOCIDO", "Roaming no reconocido",
+				fact_ajustes_reclamos[tipo_incidencia])
+		dataType: string
+		lineageTag: f37c8a28-c260-580e-989a-e49ce23e0334
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Estado del reclamo' =
+			SWITCH(fact_ajustes_reclamos[estado_reclamo],
+				"PROCEDE", "Procede",
+				"PROCEDE_PARCIAL", "Procede en parte",
+				"NO_PROCEDE", "No procede",
+				"EN_EVALUACION", "En evaluación",
+				fact_ajustes_reclamos[estado_reclamo])
+		dataType: string
+		lineageTag: 67da5de5-6752-547c-a061-db26e0321062
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mes del reclamo' =
+			VAR f = fact_ajustes_reclamos[fecha_reclamo]
+			RETURN SWITCH(MONTH(f), 1, "ene", 2, "feb", 3, "mar", 4, "abr", 5, "may", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "oct", 11, "nov", 12, "dic") & "-" & RIGHT(YEAR(f), 2)
+		dataType: string
+		lineageTag: c08030f1-5237-5e8c-8b84-a52f8f5f5fbd
+		summarizeBy: none
+		sortByColumn: 'Orden mes del reclamo'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Orden mes del reclamo' = YEAR(fact_ajustes_reclamos[fecha_reclamo]) * 100 + MONTH(fact_ajustes_reclamos[fecha_reclamo])
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8d306b91-2f66-5e61-a913-23f0aaef8d20
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
 	partition fact_ajustes_reclamos = m
 		mode: import
 		source =

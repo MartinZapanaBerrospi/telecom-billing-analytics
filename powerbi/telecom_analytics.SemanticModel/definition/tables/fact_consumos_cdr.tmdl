@@ -101,6 +101,19 @@ table fact_consumos_cdr
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	column 'Tipo de tráfico' =
+			SWITCH(fact_consumos_cdr[tipo_trafico],
+				"DATOS_NACIONAL", "Datos nacionales",
+				"ROAMING_INTERNACIONAL", "Roaming internacional",
+				"SMS_PREMIUM", "SMS premium",
+				"VOZ_OFFNET", "Voz a otras redes",
+				fact_consumos_cdr[tipo_trafico])
+		dataType: string
+		lineageTag: c64f7353-e364-5a40-bef2-cef39fa3c9df
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
 	partition fact_consumos_cdr = m
 		mode: import
 		source =

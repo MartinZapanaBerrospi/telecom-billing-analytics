@@ -37,17 +37,17 @@ powerbi/
 │   │       ├── fact_facturas_emitidas.tmdl
 │   │       ├── fact_consumos_cdr.tmdl
 │   │       ├── fact_ajustes_reclamos.tmdl
-│   │       └── _Medidas.tmdl               # Las 18 medidas DAX, en tabla sin datos
+│   │       └── _Medidas.tmdl               # Las 66 medidas DAX, en tabla sin datos
 │   └── diagramLayout.json                  # Posición de las tablas en la vista de modelo
 │
 └── telecom_analytics.Report/               # El informe: páginas y visuales
     ├── definition/
-    │   ├── report.json                     # Tema base y ajustes del informe
+    │   ├── report.json                     # Temas (base y propio) y ajustes del informe
     │   ├── pages/pages.json                # Orden de las páginas y cuál abre por defecto
     │   └── pages/<página>/
-    │       ├── page.json                   # Lienzo: 1920×1080, fondo y título
+    │       ├── page.json                   # Lienzo de 1280×720; en las de detalle, el drill-through
     │       └── visuals/<visual>/visual.json
-    └── StaticResources/                    # Tema base Fluent2 que trae Power BI
+    └── StaticResources/                    # Tema base Fluent2 y tema propio Telecom_Billing.json
 ```
 
 Los archivos `.pbi/localSettings.json` y `.pbi/cache.abf` que verás en tu disco **no se versionan** (están en el `.gitignore`): el primero guarda firmas cifradas atadas a tu cuenta de Windows y el segundo es el caché binario del modelo, que Power BI reescribe por completo cada vez que guardas. Si los versionaras, cada commit arrastraría megabytes de ruido binario.
@@ -85,63 +85,92 @@ Las decisiones de modelado (calendario propio, importes como `Currency.Type`, cu
 
 ## Las medidas DAX
 
-Las 18 medidas viven en `_Medidas.tmdl`, una tabla sin datos que existe solo para agruparlas. Están repartidas en tres carpetas de visualización:
+Las medidas viven en `_Medidas.tmdl`, una tabla sin datos que existe solo para agruparlas. Las 18 originales siguen en sus tres carpetas; el rediseño del tablero agregó una cuarta:
 
 | Carpeta | Nº | Medidas |
 |---|---|---|
 | `1. Core Facturación` | 5 | Facturación Total, Total Cargo Fijo, Total Consumo Extra, Total Notas Crédito, Facturación Neta |
-| `2. Time Intelligence (MoM)` | 3 | Facturación Mes Anterior, Delta Facturación MoM, Variación MoM % |
+| `2. Time Intelligence (MoM)` | 4 | Facturación Último Mes, Facturación Mes Anterior, Delta Facturación MoM, Variación MoM % |
 | `3. Revenue Assurance & KPIs` | 10 | Tasa Error Tasación %, Monto Recaudado, Efectividad Cobranza %, Cartera en Mora, Promedio Días Mora, Total Suscriptores, Total CDRs Tasados, Total Costo Tasado CDR, Total Monto Ajustado NC, Total Reclamos Registrados |
+| `4. Tablero gerencial` | 47 | Indicadores derivados (mora sobre lo facturado, sobrefacturación de datos, recibos descuadrados, mora con más de 30 días…), valores de tarjeta en millones o miles, y medidas ocultas que arman el texto y el color de cada comparación |
+
+**Corrección de la variación mensual.** La tarjeta «Variación MoM» del tablero anterior marcaba siempre 0,00 %. La medida desplazaba el calendario completo un mes con `DATEADD`, y como el calendario cubre 2025–2026 y los datos solo setiembre 2025 – febrero 2026, el «mes anterior» terminaba sumando los mismos seis meses. Ahora la medida toma el último mes con recibos en el contexto y lo compara con el mes previo: sin filtros da febrero 2026 contra enero 2026 (+0,04 %), y dentro de un gráfico por mes da cada mes contra el anterior.
 
 Al estar en TMDL, una medida se revisa como se revisa código: `git diff` sobre `_Medidas.tmdl` muestra exactamente qué expresión DAX cambió.
 
+### Columnas legibles
+
+El tablero no muestra ningún código en mayúsculas ni nombre de campo. Para eso el modelo tiene columnas calculadas con la etiqueta en español y una columna oculta que fija su orden:
+
+| Tabla | Columna | Ejemplo |
+|---|---|---|
+| `fact_facturas_emitidas` | Estado de cobro (orden: Orden estado) | `PAGADA` → Cobrado |
+| `fact_facturas_emitidas` | Tramo de atraso (orden: Orden tramo) | 45 días vencido → 31 a 60 días |
+| `fact_ajustes_reclamos` | Incidencia, Estado del reclamo, Mes del reclamo | `SOBREFACTURACION_DATOS` → Sobrefacturación de datos |
+| `fact_consumos_cdr` | Tipo de tráfico | `ROAMING_INTERNACIONAL` → Roaming internacional |
+| `dim_ciclos_facturacion` | Ciclo | Ciclo 15: Corporativo, Pyme y Fibra Empresas |
+| `dim_calendario` | Mes (orden: Anio_Mes) | 2025-09-01 → set-25 |
+
 ---
 
-## Las tres páginas del informe
+## Las páginas del informe
 
-Lienzo de 1920×1080 en las tres, con una cabecera de texto (`banner_header`) que da título y contexto.
+Lienzo de 1280 × 720 con márgenes de 24 px, la misma grilla y el mismo tema que los otros tableros del portafolio. Cada página sigue el mismo esquema: título que es la conclusión, cuatro tarjetas con su comparación, un gráfico principal con la barra clave en color, un apoyo a la derecha, una línea de acción y el pie que avisa que los datos son sintéticos.
 
-### 1. Resumen ejecutivo (`page_01_resumen`)
-> ¿Cuánto se emitió y cuánto quedó neto? ¿Cómo evoluciona mes a mes y cómo se reparte?
-
-| Visual | Tipo | Qué muestra |
-|---|---|---|
-| `card_fact_total` · `card_fact_neta` · `card_var_mom` · `card_suscriptores` · `card_efectividad` | Tarjetas KPI | Facturación Total, Facturación Neta, Variación MoM %, Total Suscriptores y Efectividad Cobranza % |
-| `chart_evolucion` | Línea | Facturación Neta por `dim_calendario[Periodo]` |
-| `chart_ciclos` | Anillo | Facturación Neta por `dim_ciclos_facturacion[codigo_ciclo]` |
-| `chart_segmentos` | Barras agrupadas | Total Cargo Fijo por `dim_planes[segmento]` |
-| `tabla_planes` | Tabla | Plan, segmento y tipo de servicio, con suscriptores, cargo fijo, consumo extra y facturación total y neta |
-
-### 2. Auditoría de tasación (`page_02_auditoria`)
-> ¿Cuántos recibos están descuadrados frente a sus CDR y qué incidencias predominan?
+### 1. Resumen (`page_01_resumen`)
+> **Se cobró el 77 % de lo facturado**
 
 | Visual | Tipo | Qué muestra |
 |---|---|---|
-| `card_tasa_error` · `card_total_nc` · `card_total_cdrs` · `card_total_extra` | Tarjetas de control | Tasa Error Tasación %, Total Notas Crédito, Total CDRs Tasados y Total Consumo Extra |
-| `chart_trafico_cdrs` | Columnas agrupadas | Total Costo Tasado CDR por `fact_consumos_cdr[tipo_trafico]` (voz, datos, roaming) |
-| `chart_incidencias` | Anillo | Total Monto Ajustado NC por `fact_ajustes_reclamos[tipo_incidencia]` |
-| `tabla_ajustes` | Tabla | Reclamo a reclamo: número, periodo, tipo de incidencia, monto reclamado frente a monto reconocido, estado y analista |
+| `kpi_efectividad` · `kpi_facturado` · `kpi_vencido` · `kpi_notas_credito` | Tarjeta + línea de comparación | Efectividad 76,6 % (S/ 1,62 millones sin cobrar), facturado S/ 6,91 millones (+0,04 % el último mes), vencido S/ 1,36 millones (19,6 % de lo facturado) y notas de crédito S/ 115 mil (1,67 %) |
+| `composicion_mensual` | Columnas apiladas al 100 % | Qué parte de lo facturado cada mes está cobrada (azul), vencida (rojo) o por vencer / en reclamo (gris) |
+| `tabla_segmentos` | Tabla de 3 filas | Facturado, cobrado y vencido por segmento (el vencido en rojo si supera el promedio); clic derecho → *Obtener detalles* abre el detalle del segmento |
 
-### 3. Cobranza y mora (`page_03_cobranzas`)
-> ¿Qué porcentaje se recaudó, cuánto hay en mora y en qué regiones?
+### 2. Conciliación y tasación (`page_02_auditoria`)
+> **La sobrefacturación de datos explica el 43 % de las notas de crédito**
 
 | Visual | Tipo | Qué muestra |
 |---|---|---|
-| `card_monto_recaudado` · `card_cartera_mora` · `card_dias_mora` | Tarjetas financieras | Monto Recaudado, Cartera en Mora y Promedio Días Mora |
-| `chart_estado_facturas` | Anillo | Facturación Total por `fact_facturas_emitidas[estado_factura]` (pagada, pendiente, vencida) |
-| `chart_mora_region` | Barras agrupadas | Cartera en Mora por `dim_clientes[region]` |
-| `tabla_mora_cliente` | Tabla | Corte por región, segmento y estado de línea, con recaudado, cartera en mora y efectividad de cobranza |
+| `kpi_notas_credito` · `kpi_sobrefacturacion` · `kpi_reclamos` · `kpi_descuadrados` | Tarjeta + comparación | S/ 115 mil en notas de crédito, S/ 50 mil por sobrefacturación de datos, 668 reclamos (76,5 % procede) y 798 recibos descuadrados frente a sus CDR (1,53 %) |
+| `nc_por_incidencia` | Barras horizontales | Notas de crédito por tipo de incidencia; sobrefacturación de datos en rojo, el resto en gris. Abre el detalle de la incidencia |
+| `nc_mensual` | Columnas desde cero | Notas de crédito sobre lo facturado, mes a mes: el error se repite todos los meses |
+| `tabla_reclamos` | Tabla de 4 filas | Reclamos y monto reconocido por resultado (procede, en parte, no procede, en evaluación) |
+
+Este visual reemplaza las cuatro columnas de «Total Costo Tasado CDR» por tipo de tráfico, que eran iguales (unos S/ 59 mil cada una) y no decían nada.
+
+### 3. Cobranza (`page_03_cobranzas`)
+> **S/ 1,36 millones en mora, con 56 días promedio de atraso**
+
+| Visual | Tipo | Qué muestra |
+|---|---|---|
+| `kpi_recaudado` · `kpi_mora` · `kpi_dias` · `kpi_mora_30` | Tarjeta + comparación | Cobrado S/ 5,30 millones, cartera en mora S/ 1,36 millones, 55,7 días promedio de atraso y S/ 1,10 millones con más de 30 días (81 % de la mora) |
+| `mora_por_tramo` | Columnas | Cartera en mora por días de atraso; los tramos de 31 a 90 días (75 % de la mora) en rojo |
+| `mora_por_region` | Barras horizontales, todas grises | Mora sobre lo facturado por región: todas entre 18,5 % y 20,9 %, sin un foco. Abre el detalle de la región |
+
+### Páginas de detalle (ocultas, por *drill-through*)
+
+No aparecen en la navegación del informe publicado: se abren con clic derecho → *Obtener detalles* desde el visual indicado, y tienen un botón *Volver*.
+
+| Página | Se abre desde | Qué muestra |
+|---|---|---|
+| `d1_segmento` | Tabla de segmentos (página 1) | Facturación, cobro y notas de crédito por plan y por ciclo de facturación |
+| `d2_incidencia` | Barras de incidencias (página 2) | Cada reclamo de esa incidencia: número, mes, estado, monto reclamado y reconocido |
+| `d3_region` | Barras de regiones (página 3) | Clientes con recibos vencidos de esa región, de mayor a menor deuda |
 
 ---
 
 ## Sobre el tema visual
 
-El informe usa el tema base **Fluent2** que trae Power BI Desktop, declarado en `report.json` y guardado en `StaticResources/SharedResources/BaseThemes/`. Casi ningún visual fija colores a mano: los tres únicos que lo hacen (`#FFFFFF`, `#93C5FD`, `#38BDF8`) son acentos puntuales de las cabeceras. Todo lo demás hereda del tema base.
-
-Si quisieras cambiar la identidad visual del tablero completo, el camino es aplicar un tema personalizado desde *Ver → Temas → Buscar temas*: reemplaza la paleta sin tocar ningún visual.
+El informe usa el tema propio `Telecom_Billing.json` (en `StaticResources/RegisteredResources/`), con la misma paleta, tipografía y fondos que `SBS_Risk.json` del proyecto de referencia del portafolio: azul `#2a78d6` para lo que se cobra o se destaca en positivo, rojo `#e34948` para lo que es problema, grises para el contexto, fondo `#fcfcfb` y tarjetas `#f3f2ef`. El tema base Fluent2 de Power BI queda debajo como respaldo.
 
 ---
 
 ## Cómo se construyó el informe
 
-Los JSON de `telecom_analytics.Report/definition/pages/` se generaron programáticamente con [`tools/pbir_builder.py`](../tools/pbir_builder.py) en lugar de arrastrar visuales uno por uno. Ese script **ya no está sincronizado** con lo que hay versionado: Power BI Desktop reescribió los archivos al guardar y algunos visuales se ajustaron después, así que ejecutarlo borraría esos cambios. Está documentado como andamiaje histórico, no como parte del pipeline. Para modificar el tablero, edítalo en Desktop o toca el `visual.json` correspondiente.
+Los JSON de `telecom_analytics.Report/` se generan con [`tools/build_report.py`](../tools/build_report.py): ahí están el tema, la posición de cada visual, sus campos y su formato. Para cambiar el tablero se edita ese script y se regenera:
+
+```bash
+python tools/build_report.py
+```
+
+Power BI Desktop reescribe los archivos al guardar (fin de línea, orden de claves). Antes de cada commit conviene volver a correr el script para que el diff muestre solo cambios reales. Las capturas de `docs/img/` se toman con [`tools/capturas.ps1`](../tools/capturas.ps1), que cambia de página con UI Automation y captura la ventana sin mover el mouse.

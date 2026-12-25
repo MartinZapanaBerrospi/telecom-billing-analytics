@@ -27,26 +27,25 @@ table _Medidas
 		lineageTag: 55555555-5555-5555-5555-555555555555
 
 	measure 'Facturación Mes Anterior' =
-			CALCULATE(
-				[Facturación Total],
-				DATEADD(dim_calendario[Date], -1, MONTH)
-			)
+			VAR _ultima = MAX(fact_facturas_emitidas[fecha_emision])
+			VAR _inicio = EOMONTH(_ultima, -2) + 1
+			VAR _fin = EOMONTH(_ultima, -1)
+			RETURN
+				IF(
+					NOT ISBLANK(_ultima),
+					CALCULATE([Facturación Total], REMOVEFILTERS(dim_calendario), DATESBETWEEN(dim_calendario[Date], _inicio, _fin))
+				)
 		formatString: "S/ "#,##0.00
 		displayFolder: 2. Time Intelligence (MoM)
 		lineageTag: 66666666-6666-6666-6666-666666666666
 
-	measure 'Delta Facturación MoM' = [Facturación Total] - [Facturación Mes Anterior]
+	measure 'Delta Facturación MoM' = [Facturación Último Mes] - [Facturación Mes Anterior]
 		formatString: "S/ "#,##0.00
 		displayFolder: 2. Time Intelligence (MoM)
 		lineageTag: 77777777-7777-7777-7777-777777777777
 
-	measure 'Variación MoM %' =
-			DIVIDE(
-				[Delta Facturación MoM],
-				[Facturación Mes Anterior],
-				0
-			)
-		formatString: 0.00%
+	measure 'Variación MoM %' = DIVIDE([Delta Facturación MoM], [Facturación Mes Anterior])
+		formatString: +0.00%;-0.00%;0.00%
 		displayFolder: 2. Time Intelligence (MoM)
 		lineageTag: 88888888-8888-8888-8888-888888888888
 
@@ -121,6 +120,270 @@ table _Medidas
 		formatString: #,##0
 		displayFolder: 3. Revenue Assurance & KPIs
 		lineageTag: 33445566-7788-9900-1122-ccddeeff0011
+
+	measure 'Facturación Último Mes' =
+			VAR _ultima = MAX(fact_facturas_emitidas[fecha_emision])
+			VAR _inicio = EOMONTH(_ultima, -1) + 1
+			VAR _fin = EOMONTH(_ultima, 0)
+			RETURN
+				IF(
+					NOT ISBLANK(_ultima),
+					CALCULATE([Facturación Total], REMOVEFILTERS(dim_calendario), DATESBETWEEN(dim_calendario[Date], _inicio, _fin))
+				)
+		formatString: "S/ "#,##0.00
+		displayFolder: 2. Time Intelligence (MoM)
+		lineageTag: 2d8c53a5-448c-51a8-a911-4d99c5f3ac94
+
+	measure 'Saldo sin Cobrar' = [Facturación Total] - [Monto Recaudado]
+		formatString: "S/ "#,##0.00
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 3eb407b3-6246-53d7-beff-3ede19033fc6
+
+	measure '% Facturado en Mora' = DIVIDE([Cartera en Mora], [Facturación Total])
+		formatString: 0.0%
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 21644b0d-d093-5b07-8946-49d1101c1f90
+
+	measure '% del Facturado' =
+			DIVIDE(
+				[Facturación Total],
+				CALCULATE([Facturación Total], REMOVEFILTERS(fact_facturas_emitidas[Estado de cobro], fact_facturas_emitidas[Orden estado]))
+			)
+		formatString: 0.0%
+		displayFolder: 4. Tablero gerencial
+		lineageTag: e3fa9c62-d28c-5dc9-bf58-f621bcf75bf1
+
+	measure 'NC Sobrefacturación Datos' = CALCULATE([Total Monto Ajustado NC], fact_ajustes_reclamos[tipo_incidencia] = "SOBREFACTURACION_DATOS")
+		formatString: "S/ "#,##0.00
+		displayFolder: 4. Tablero gerencial
+		lineageTag: e9f7941a-152d-5ef3-b0e8-0cacf7f8b38d
+
+	measure '% NC Sobrefacturación Datos' = DIVIDE([NC Sobrefacturación Datos], [Total Monto Ajustado NC])
+		formatString: 0.0%
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 17ea354f-d467-5279-babf-da3cb9b6f1de
+
+	measure 'Notas de Crédito (S/ miles)' = DIVIDE([Total Monto Ajustado NC], 1000)
+		formatString: #,##0.0
+		displayFolder: 4. Tablero gerencial
+		lineageTag: fae21224-e83d-580c-ad13-38f335902d28
+
+	measure '% de las Notas de Crédito' = DIVIDE([Total Monto Ajustado NC], CALCULATE([Total Monto Ajustado NC], REMOVEFILTERS(fact_ajustes_reclamos[Incidencia])))
+		formatString: 0.0%
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 76ddc77c-85fd-5829-8494-5dc3a343fd57
+
+	measure 'Monto Reclamado' = SUM(fact_ajustes_reclamos[monto_reclamado])
+		formatString: "S/ "#,##0.00
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 68d9bf26-5dbd-59d8-acc7-89bd967ad2ea
+
+	measure '% Reconocido del Reclamado' = DIVIDE([Total Monto Ajustado NC], [Monto Reclamado])
+		formatString: 0.0%
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 9258850e-b7f4-544c-90d0-79699f0b9fa7
+
+	measure 'Reclamos Procedentes %' =
+			DIVIDE(
+				CALCULATE([Total Reclamos Registrados], fact_ajustes_reclamos[estado_reclamo] IN {"PROCEDE", "PROCEDE_PARCIAL"}),
+				[Total Reclamos Registrados]
+			)
+		formatString: 0.0%
+		displayFolder: 4. Tablero gerencial
+		lineageTag: de1e3bb4-b8f9-5afe-966b-6363085a5c03
+
+	measure 'Recibos Emitidos' = COUNTROWS(fact_facturas_emitidas)
+		formatString: #,##0
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 4b45aeba-c686-54fe-864b-71a71b414a41
+
+	measure 'Recibos Descuadrados' = SUM(fact_facturas_emitidas[es_anomalia_conciliacion])
+		formatString: #,##0
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 381f3ac4-166f-5618-bab9-6a82527a159c
+
+	measure '% Recibos Descuadrados' = DIVIDE([Recibos Descuadrados], [Recibos Emitidos])
+		formatString: 0.00%
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 9f8b80be-5d77-5911-9939-d884bdd654d8
+
+	measure 'Recibos Vencidos' = CALCULATE([Recibos Emitidos], fact_facturas_emitidas[estado_factura] = "VENCIDA")
+		formatString: #,##0
+		displayFolder: 4. Tablero gerencial
+		lineageTag: c34661b2-a664-58a0-a88f-d0d2f31f0fe9
+
+	measure 'Mora con Más de 30 Días' = CALCULATE([Cartera en Mora], fact_facturas_emitidas[dias_mora] > 30)
+		formatString: "S/ "#,##0.00
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 51d56f62-6afe-5d4a-a1e4-79704ded7b2b
+
+	measure '% Mora con Más de 30 Días' = DIVIDE([Mora con Más de 30 Días], [Cartera en Mora])
+		formatString: 0.0%
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 0c24e5b8-fb86-5ca3-b965-5168e06e3d42
+
+	measure 'Cartera en Mora (S/ miles)' = DIVIDE([Cartera en Mora], 1000)
+		formatString: #,##0.0
+		displayFolder: 4. Tablero gerencial
+		lineageTag: d3872de5-4dc5-5b9d-83aa-fb966176bca5
+
+	measure '% de la Mora' = DIVIDE([Cartera en Mora], CALCULATE([Cartera en Mora], REMOVEFILTERS(fact_facturas_emitidas[Tramo de atraso], fact_facturas_emitidas[Orden tramo])))
+		formatString: 0.0%
+		displayFolder: 4. Tablero gerencial
+		lineageTag: d45acbc9-501f-522e-bb0a-d30762e0b200
+
+	measure 'Facturado (S/ millones)' = DIVIDE([Facturación Total], 1000000)
+		formatString: #,##0.00
+		displayFolder: 4. Tablero gerencial
+		lineageTag: b409f46e-fb5f-5808-a385-bfe83a591438
+
+	measure 'Cartera en Mora (S/ millones)' = DIVIDE([Cartera en Mora], 1000000)
+		formatString: #,##0.00
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 772ee68b-81ce-5609-9b8f-4554b2343625
+
+	measure 'Texto Variación Facturado' =
+			VAR _v = [Variación MoM %]
+			VAR _flecha = SWITCH(TRUE(), ISBLANK(_v), "", _v > 0.005, "▲ ", _v < -0.005, "▼ ", "► ")
+			RETURN
+				IF(
+					ISBLANK(_v),
+					"Sin mes anterior para comparar",
+					_flecha & IF(_v >= 0, "+", "−") & SUBSTITUTE(FORMAT(ABS(_v) * 100, "0.00"), ".", ",") & " % el último mes: estable"
+				)
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: d3f11463-0d5f-5d8d-8d29-f6bcb4bb6c0d
+
+	measure 'Color Variación Facturado' =
+			VAR _v = [Variación MoM %]
+			RETURN SWITCH(TRUE(), ISBLANK(_v), "#8a8984", _v > 0.005, "#008300", _v < -0.005, "#e34948", "#52514e")
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 9b6a0c8a-c589-5668-a5dc-4aaa4411bece
+
+	measure 'Texto Sin Cobrar' = "▼ " & "S/ " & SUBSTITUTE(FORMAT([Saldo sin Cobrar] / 1000000, "0.00"), ".", ",") & " millones" & " sin cobrar"
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 0c9ced88-a3f9-559c-8b26-b8ef3d545daf
+
+	measure 'Texto Mora sobre Facturado' = "▲ " & SUBSTITUTE(FORMAT([% Facturado en Mora] * 100, "0.0"), ".", ",") & " %" & " de lo facturado"
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 5e32c59f-3fc6-50db-be9c-d8a78297df22
+
+	measure 'Texto NC sobre Facturado' = SUBSTITUTE(FORMAT([Tasa Error Tasación %] * 100, "0.00"), ".", ",") & " %" & " de lo facturado"
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: d12911ee-02b1-5430-9b7a-90e445a003dc
+
+	measure 'Texto Sobrefacturación' = "▲ " & SUBSTITUTE(FORMAT([% NC Sobrefacturación Datos] * 100, "0.0"), ".", ",") & " %" & " de las notas de crédito"
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 1cc94e3f-9be0-59d4-a1be-3cac53055bc1
+
+	measure 'Texto Reclamos Procedentes' = SUBSTITUTE(FORMAT([Reclamos Procedentes %] * 100, "0.0"), ".", ",") & " %" & " procede total o parcialmente"
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: b95398e0-3cf1-5cac-92ff-72f7a3a4565e
+
+	measure 'Texto Recibos Descuadrados' = SUBSTITUTE(FORMAT([% Recibos Descuadrados] * 100, "0.00"), ".", ",") & " %" & " de los recibos emitidos"
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 2936563f-6aa5-537a-8474-1615ddedd0f9
+
+	measure 'Texto Recaudado' = SUBSTITUTE(FORMAT([Efectividad Cobranza %] * 100, "0.0"), ".", ",") & " %" & " de lo facturado"
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: b9037290-94f2-5b1f-ab3e-dd4be24213ae
+
+	measure 'Texto Días Mora' = "Mediana: " & FORMAT(MEDIANX(FILTER(fact_facturas_emitidas, fact_facturas_emitidas[estado_factura] = "VENCIDA"), fact_facturas_emitidas[dias_mora]), "0") & " días"
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 9f082b2d-d5f2-58b8-a07f-8b6cde6f45bc
+
+	measure 'Texto Mora más de 30' = "▲ " & SUBSTITUTE(FORMAT([% Mora con Más de 30 Días] * 100, "0"), ".", ",") & " %" & " de la cartera en mora"
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 49b73529-f357-5e6c-a7ea-d25a16fd1f26
+
+	measure 'Color Incidencia' = IF(SELECTEDVALUE(fact_ajustes_reclamos[Incidencia]) = "Sobrefacturación de datos", "#e34948", "#c9c8c3")
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 6c51f59a-5798-589d-be48-2cbd69c50c5f
+
+	measure 'Color Tramo' = IF(SELECTEDVALUE(fact_facturas_emitidas[Orden tramo]) IN {2, 3}, "#e34948", "#c9c8c3")
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 473f8d5f-2939-5633-8705-9654f977ca0f
+
+	measure 'KPI Facturado' = DIVIDE([Facturación Total], 1000000)
+		formatString: """S/ ""#,##0.00"" millones"""
+		displayFolder: 4. Tablero gerencial
+		lineageTag: c11f73a3-0a14-5ffc-8b23-3dd4645ab34d
+
+	measure 'KPI Cobrado' = DIVIDE([Monto Recaudado], 1000000)
+		formatString: """S/ ""#,##0.00"" millones"""
+		displayFolder: 4. Tablero gerencial
+		lineageTag: d3ff4b0a-443c-51db-af12-5e8b16da848a
+
+	measure 'KPI Cartera en Mora' = DIVIDE([Cartera en Mora], 1000000)
+		formatString: """S/ ""#,##0.00"" millones"""
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 259b4b8c-44f9-51d1-8617-7e428728e5b0
+
+	measure 'KPI Mora Más de 30 Días' = DIVIDE([Mora con Más de 30 Días], 1000000)
+		formatString: """S/ ""#,##0.00"" millones"""
+		displayFolder: 4. Tablero gerencial
+		lineageTag: b72794cf-bc99-5d73-bfec-1ef35593f3a3
+
+	measure 'KPI Notas de Crédito' = "S/ " & FORMAT(DIVIDE([Total Monto Ajustado NC], 1000), "0") & " mil"
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 1947ab4a-5ee5-5cc2-9393-e19c76c466a5
+
+	measure 'KPI Sobrefacturación Datos' = "S/ " & FORMAT(DIVIDE([NC Sobrefacturación Datos], 1000), "0") & " mil"
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 59762182-481e-5558-9a91-cd65a8b74ac5
+
+	measure '% Cobrado' = [Efectividad Cobranza %]
+		formatString: 0.0%
+		displayFolder: 4. Tablero gerencial
+		lineageTag: b4679e32-1de7-5377-9b58-4d321a946ed9
+
+	measure '% Vencido' = [% Facturado en Mora]
+		formatString: 0.0%
+		displayFolder: 4. Tablero gerencial
+		lineageTag: f864a672-eb37-595e-909d-c2b67c56f119
+
+	measure '% Por Vencer o en Reclamo' = DIVIDE(CALCULATE([Facturación Total], fact_facturas_emitidas[estado_factura] IN {"PENDIENTE", "EN_RECLAMO"}), [Facturación Total])
+		formatString: 0.0%
+		displayFolder: 4. Tablero gerencial
+		lineageTag: e2d036e8-d4df-5be1-b9fd-5968f5fec2b8
+
+	measure 'Selección Segmento' = SELECTEDVALUE(dim_clientes[segmento_cliente], "Varios segmentos")
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: ab53706b-4700-525d-a6c7-5e3700e85402
+
+	measure 'Selección Incidencia' = SELECTEDVALUE(fact_ajustes_reclamos[Incidencia], "Varias incidencias")
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 6044c2a0-b553-51a4-a3dd-ccc708d66dc8
+
+	measure 'Selección Región' = SELECTEDVALUE(dim_clientes[region], "Varias regiones")
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: d7fc1b88-f0e7-569c-b55f-1f30128254c0
+
+	measure 'Color Mora vs Total' = IF([% Facturado en Mora] > CALCULATE([% Facturado en Mora], REMOVEFILTERS(dim_clientes), REMOVEFILTERS(dim_planes), REMOVEFILTERS(dim_ciclos_facturacion)), "#e34948", "#52514e")
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: 14a9a32d-eebb-536e-af38-1be8bf275702
+
+	measure 'Color Estado Reclamo' = SWITCH(SELECTEDVALUE(fact_ajustes_reclamos[estado_reclamo]), "PROCEDE", "#2a78d6", "PROCEDE_PARCIAL", "#2a78d6", "NO_PROCEDE", "#e34948", "#52514e")
+		isHidden
+		displayFolder: 4. Tablero gerencial
+		lineageTag: e0091696-9522-5453-a0a1-967a59997344
 
 	column Valor
 		lineageTag: fe7b34f9-2f81-4407-ab27-4e8c8abc2092
