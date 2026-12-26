@@ -3,9 +3,9 @@
   "name": "kpi_seleccion",
   "position": {
     "x": 24,
-    "y": 84,
+    "y": 78,
     "z": 2000,
-    "height": 80,
+    "height": 90,
     "width": 296,
     "tabOrder": 2000
   },

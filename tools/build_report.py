@@ -176,7 +176,7 @@ def footer() -> dict:
     return textbox("pie", 24, 688, 1232, 26, [[run(FOOTER, 8, FAINT)]])
 
 
-def card(name, x, y, w, h, measure_name, label, value_color=INK, size=22) -> dict:
+def card(name, x, y, w, h, measure_name, label, value_color=INK, size=20) -> dict:
     labels = {"fontSize": lit(f"{size}D"), "fontFamily": text("Segoe UI Semibold"),
               "labelDisplayUnits": lit("1D"), "color": color(value_color)}
     return visual(name, position(x, y, w, h), {
@@ -205,8 +205,8 @@ def kpi(slot: int, key: str, value_measure: str, label: str, note_measure: str,
         note_color: str | None = None, note_color_measure: str | None = None) -> list:
     """Tarjeta de KPI en la posición slot (0-3) de la fila superior: valor + comparación."""
     x = 24 + slot * 312
-    return [card(f"kpi_{key}", x, 84, 296, 82, value_measure, label),
-            note_card(f"kpi_{key}_comparacion", x, 166, 296, 48, note_measure, note_color, note_color_measure)]
+    return [card(f"kpi_{key}", x, 84, 296, 88, value_measure, label),
+            note_card(f"kpi_{key}_comparacion", x, 172, 296, 46, note_measure, note_color, note_color_measure)]
 
 
 def selector_measure(name: str) -> dict:
@@ -414,7 +414,7 @@ def drill_page(name, display, field_entity, field_prop, conclusion, context, car
     row = []
     for slot, (key, measure_name, label) in enumerate(cards):
         x = 24 + slot * 312
-        row.append(card(f"kpi_{key}", x, 84, 296, 80, measure_name, label, size=16 if slot == 0 else 18))
+        row.append(card(f"kpi_{key}", x, 78, 296, 90, measure_name, label, size=16 if slot == 0 else 18))
     return {
         "name": name, "displayName": display, "hidden": True,
         "drillthrough": {"filter": filter_name, "field": column_ref(field_entity, field_prop)},
