@@ -3,9 +3,9 @@
   "name": "kpi_reclamos",
   "position": {
     "x": 336,
-    "y": 84,
+    "y": 78,
     "z": 3000,
-    "height": 80,
+    "height": 90,
     "width": 296,
     "tabOrder": 3000
   },

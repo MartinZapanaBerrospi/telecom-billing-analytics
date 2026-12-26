@@ -3,9 +3,9 @@
   "name": "kpi_procedentes",
   "position": {
     "x": 960,
-    "y": 84,
+    "y": 78,
     "z": 5000,
-    "height": 80,
+    "height": 90,
     "width": 296,
     "tabOrder": 5000
   },
