@@ -15,7 +15,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE_BACKGROUND = np.array([252, 252, 251])     # "page" en el tema Telecom_Billing.json
-BOTTOM_TRIM = 12                                  # píxeles
+# Píxeles alrededor del lienzo que tienen casi su mismo color: borde, franja «Filtros» y globo de la pestaña
+TOP_TRIM, RIGHT_TRIM, BOTTOM_TRIM = 24, 34, 45
 NAMES = ["01_resumen", "02_conciliacion", "03_cobranza"]
 
 
@@ -42,7 +43,7 @@ def main() -> int:
         left, top, right, bottom = canvas_box(image)
         # Los últimos píxeles del lienzo quedan bajo el globo de ayuda de la pestaña seleccionada; el pie
         # de fuente termina antes, así que se recortan sin perder contenido.
-        box = (left, top, right, bottom - BOTTOM_TRIM)
+        box = (left, top + TOP_TRIM, right - RIGHT_TRIM, bottom - BOTTOM_TRIM)
         image.crop(box).save(target / f"{name}.png", optimize=True)
         print(f"{capture.name} -> docs/img/{name}.png {tuple(int(v) for v in box)}")
     return 0
